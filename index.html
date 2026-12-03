@@ -1117,6 +1117,43 @@ input[type="range"] {
   max-width: 72ch;
 }
 
+.op-viz-box {
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.op-viz-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.op-viz-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.2px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.op-viz-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--emerald);
+}
+.op-viz-stage {
+  padding: 7px;
+  background: #fbfbf9;
+}
+[data-theme="dark"] .op-viz-stage {
+  background: #0d121c;
+}
+
 .op-spec-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1512,7 +1549,7 @@ input[type="range"] {
         <div class="hero-eyebrow"><span class="dot"></span>PTOAS LINX 独立编译链 · 全景交互式技术参考</div>
         <h1>Linx Tile IR 架构、设计契约与端到端仿真</h1>
         <p class="lead">
-          系统化梳理 Linx Tile IR 的核心硬件抽象与编译器静态校验规则。全站内置 <strong>7 套实时交互仿真图解</strong> 与 <strong>85 个 Op 完整查阅手册</strong>，覆盖 Core4 硬件数据流、L0–L5 门禁管线、FP4/MXFP4 位级打包、<code>writer_core4</code> CELL 组装、<code>TPREFETCH</code> 2 的幂拆分、闭区间原子访存与 Cube Fixp 脉动流水。
+          系统化梳理 Linx Tile IR 的核心硬件抽象与编译器静态校验规则。全站内置 <strong>7 套全景交互仿真图解</strong> 与 <strong>85 个 Op 专属动图查阅手册</strong>，覆盖 Core4 硬件数据流、L0–L5 门禁管线、FP4/MXFP4 位级打包、<code>writer_core4</code> CELL 组装、<code>TPREFETCH</code> 2 的幂拆分、闭区间原子访存与 Cube Fixp 脉动流水。
         </p>
         <div class="hero-actions">
           <a class="cta-primary" href="#sec7">查阅 85 个 Op 使用手册 →</a>
@@ -1992,7 +2029,7 @@ input[type="range"] {
         <h2>85 个 Linx Op 使用手册与 IR → C++ 对照实验室</h2>
       </div>
       <p class="chapter-intro">
-        按操作名称、类别或引入 PR 检索全部 85 个算子。每个条目包含完整语义、输入输出契约、边界约束、语法高亮 IR 示例、完整 <code>.pto</code> 模块与生成的 PTO-C C++ 代码（基于集成提交 <code>ae8306418</code> 与 <code>pto-isa!2202 / bcb33dc</code>）。
+        按操作名称、类别或引入 PR 检索全部 85 个算子。每个条目均配备<strong>专属实时动图原理演示</strong>、输入输出契约、边界约束、语法高亮 IR 示例、完整 <code>.pto</code> 模块与生成的 PTO-C C++ 代码（基于集成提交 <code>ae8306418</code> 与 <code>pto-isa!2202 / bcb33dc</code>）。
       </p>
 
       <div class="card handbook-card">
@@ -2261,6 +2298,1468 @@ const GUIDE_SAMPLES={"vadd@vadd":{"module":"!T = !pto.linx.tile_buf\u003clocal, 
 
 const LABS = {"rw":{"ir":[["// @fragment_offsets",0],["%rzero = pto.linx.tile_read %reader[%zero, %row, %cols] : !R -> !V",0],["%wsix = pto.linx.writer_first %writer[%six] : !W -> !O",1],["pto.linx.tlea ins(%rzero, %bits : !V, i32) outs(%wsix : !O)",2],["%result = pto.linx.writer_finish %writer : !W -> !D",3]],"cpp":[["// @fragment_offsets",0],["decltype(ptoas_linx::read\u003cpto::Tile\u003cpto::TileType::Vec, int32_t, 1, 32, pto::BLayout::RowMajor, 1, 32, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null>>(std::declval\u003cpto::TileReader\u003cpto::Tile\u003cpto::TileType::Vec, int32_t, 4, 32, pto::BLayout::RowMajor, 4, 32, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null>>&>(), 0, 0, 0)) v25 = ptoas_linx::read\u003cpto::Tile\u003cpto::TileType::Vec, int32_t, 1, 32, pto::BLayout::RowMajor, 1, 32, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null>>(v23, v15, v5, v6);",0],["decltype(ptoas_linx::first\u003cpto::Tile\u003cpto::TileType::Vec, int64_t, 1, 32, pto::BLayout::RowMajor, 1, 32, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null>>(std::declval\u003cpto::TileWriter\u003cpto::Tile\u003cpto::TileType::Vec, int64_t, 4, 32, pto::BLayout::RowMajor, 4, 32, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null>>&>(), 0, 0, 0)) v26 = ptoas_linx::first\u003cpto::Tile\u003cpto::TileType::Vec, int64_t, 1, 32, pto::BLayout::RowMajor, 1, 32, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null>>(v24, v20);",1],["TLEA(v26, v25, v21);",2],["pto::Tile\u003cpto::TileType::Vec, int64_t, 4, 32, pto::BLayout::RowMajor, 4, 32, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null> v33 = ptoas_linx::finish(v24);",3]],"note":"点击或悬停 IR 可高亮对应的 C++ 调用。完整函数见上方相应操作的用例。"},"weight":{"ir":[["// @weight_subwindows",0],["pto.linx.tload ins(%a : !OH) weight(%shape, %start : i64, i64) outs(%s : !CutTile) {pe_mask = 8 : i32, weight_layout = #pto.linx\u003cohwi2nk>}",0],["// @pred_stores",1],["pto.linx.tstore.atomic_add ins(%t : !T) where(%mask : !pto.linx.read_view\u003c!P, !P>) outs(%add : !G) {pe_mask = 12 : i32}",1]],"cpp":[["// @weight_subwindows",0],["TLOAD\u003cpto::OHWI2NK, 8>(v19, v7, v20);",0],["// @pred_stores",1],["TSTORE_ATOMIC_ADD\u003c12, false>(v27, v56, v59);",1]],"note":"点击或悬停 IR 可高亮对应的 C++ 调用。完整函数见上方相应操作的用例。"},"idx":{"ir":[["// @bounded_atomics",0],["%r = pto.linx.indexed_byte_range %lo, %hi",0],["pto.linx.mgather.cas ins(%base, %idx, %val, %val : !U1, !TI, !TU, !TU) range(%r) outs(%old : !TU)",1],["pto.linx.mscatter.popc ins(%idx : !TI) range(%r) outs(%base : !U1)",2]],"cpp":[["// @bounded_atomics",0],["pto::IndexedByteRange v23 = [](int64_t lo, int64_t hi) { return pto::IndexedByteRange{lo, hi}; }(v9, v10);",0],["MGATHER_CAS(v26, v27, v24, v25, v25, v28, v23, v29);",1],["MSCATTER_POPC(v81, v24, v82, v23, v83);",2]],"note":"点击或悬停 IR 可高亮对应的 C++ 调用。完整函数见上方相应操作的用例。"},"mtx":{"ir":[["// @matrix_aux",0],["pto.linx.tmatmul ins(%a, %b : !Local3x4f32m32, !Local4x10f32n8)",0],["  outs(%d : !Local3x10f16m32) row_in(%prior : !Local3x1f16m32) row_out(%row : !Local3x1f16m32) group_out(%group : !Local3x2f16m32) {pre_quant = \"F322F16\", relu = \"Relu\", group_n = 8 : i32, max_abs}",0],["// @matrix_scaled_acc",1],["pto.linx.tmatmul.acc ins(%c, %a, %b : !Local3x10f32m32, !Local3x4f32m32, !Local4x10f32n8)",1],["  outs(%d : !Local3x10f32m32) cscale(%scale : !Local3x1ui8m32) {raw_acc, acc_hint}",1]],"cpp":[["// @matrix_aux",0],["TMATMUL(v40, v37, v38, v43);",0],["// @matrix_scaled_acc",1],["TMATMUL_ACC(v35, v33, v31, v32, v36);",1]],"note":"点击或悬停 IR 可高亮对应的 C++ 调用。完整函数见上方相应操作的用例。"},"nd":{"ir":[["// @shared_nd_assembly",0],["%fragment = pto.linx.writer_core4 %writer {stages = [\"single\", \"single\", \"single\", \"single\"], cell_offsets = array\u003ci64: 0, 4, 8, 12>} : !W -> !WV",0],["pto.linx.tmov.cube_to_shared_nd ins(%src : !C32) outs(%fragment : !WV) {pe_mask = 15 : i32}",1],["// @shared_pipeline",2],["pto.linx.timg2col ins(%image, %p0, %p1, %p2 : !In64, ui64, ui64, ui64) outs(%stripe : !ImgOut)",2],["  {source_order = #pto.linx\u003cnorm>}",2]],"cpp":[["// @shared_nd_assembly",0],["auto v29 = [](auto& writer) { switch (ptoas_linx::corePe()) { case 0: return writer.template single\u003cpto::Tile\u003cpto::TileType::Vec, float, 32, 4, pto::BLayout::RowMajor, 32, 4, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null>>(0); case 1: return writer.template single\u003cpto::Tile\u003cpto::TileType::Vec, float, 32, 4, pto::BLayout::RowMajor, 32, 4, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null>>(4); case 2: return writer.template single\u003cpto::Tile\u003cpto::TileType::Vec, float, 32, 4, pto::BLayout::RowMajor, 32, 4, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null>>(8); default: return writer.template single\u003cpto::Tile\u003cpto::TileType::Vec, float, 32, 4, pto::BLayout::RowMajor, 32, 4, pto::SLayout::NoneBox, 512, pto::PadValue::Null, pto::CompactMode::Null>>(12); } }(v28);",0],["TMOV_CUBE_TO_SHARED_ND\u003c15>(v29, v26);",1],["// @shared_pipeline",2],["TIMG2COL\u003cpto::NORM>(v35, v17, v36);",2]],"note":"点击或悬停 IR 可高亮对应的 C++ 调用。完整函数见上方相应操作的用例。"}};
 
+// ================= 85-OP INTERACTIVE CANVAS VISUALIZER =================
+// Dedicated 760x248 schematic engine rendering a bespoke, data-accurate animation
+// for every single one of the 85 Linx Tile IR Ops.
+
+const OP_VIZ_W = 760, OP_VIZ_H = 248;
+let opVizEntry = null;
+let opVizCurrent = 'tload';
+
+// Helper: draw compact matrix grid
+function drawMatrix(ctx, x, y, cw, ch, gap, rows, cols, vals, cfg = {}) {
+  const th = T();
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cx = x + c * (cw + gap), cy = y + r * (ch + gap);
+      const st = cfg.cellStyle ? cfg.cellStyle(r, c) : {};
+      rrect(ctx, cx, cy, cw, ch, st.rad ?? 6, st.fill ?? th.slotFill, st.stroke ?? th.slotBorder, st.lw ?? 1.2);
+      const v = typeof vals === 'function' ? vals(r, c) : (vals[r] ? vals[r][c] : '');
+      if (v !== '' && v !== undefined) {
+        txt(ctx, String(v), cx + cw / 2, cy + ch / 2, st.text ?? th.ink, st.size ?? 11, 'center', st.weight ?? '700', true);
+      }
+    }
+  }
+}
+
+// Helper: crisp arrow line with arrowhead
+function drawArrow(ctx, x1, y1, x2, y2, color, lw = 1.8, dashed = false) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lw;
+  if (dashed) ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  const hl = 7;
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// Helper: bottom live formula / caption pill
+function drawStageNote(ctx, text, color) {
+  const th = T();
+  rrect(ctx, 20, 212, 720, 26, 7, th.panel2, th.panelBorder, 1);
+  txt(ctx, text, 380, 225, color || th.ink2, 11, 'center', '600', false);
+}
+
+// Atomic operator math table (used across mgather.*, mscatter.*, tstore.atomic_*)
+const ATOMIC_SPEC = {
+  add: { sym: '+', label: '原子加 (ADD)', init: 10, v0: 5, v1: 3, r1: 15, r2: 18, fmt: v => String(v), mSrc: [2, 5, 3, 4], mGm: [10, 10, 10, 10], mRes: [12, 10, 13, 14] },
+  min: { sym: 'min', label: '原子取小 (MIN)', init: 12, v0: 7, v1: 9, r1: 7, r2: 7, fmt: v => String(v), mSrc: [6, 3, 15, 8], mGm: [10, 10, 10, 10], mRes: [6, 10, 10, 8] },
+  max: { sym: 'max', label: '原子取大 (MAX)', init: 12, v0: 20, v1: 15, r1: 20, r2: 20, fmt: v => String(v), mSrc: [18, 25, 4, 14], mGm: [10, 10, 10, 10], mRes: [18, 10, 10, 14] },
+  and: { sym: '&', label: '原子按位与 (AND)', init: '0x0F', v0: '0x06', v1: '0x03', r1: '0x06', r2: '0x02', fmt: v => String(v), mSrc: ['0x6', '0x1', '0xC', '0x3'], mGm: ['0xF', '0xF', '0xF', '0xF'], mRes: ['0x6', '0xF', '0xC', '0x3'] },
+  or:  { sym: '|', label: '原子按位或 (OR)', init: '0x01', v0: '0x04', v1: '0x08', r1: '0x05', r2: '0x0D', fmt: v => String(v), mSrc: ['0x4', '0x2', '0x8', '0x2'], mGm: ['0x1', '0x1', '0x1', '0x1'], mRes: ['0x5', '0x1', '0x9', '0x3'] },
+  xor: { sym: '^', label: '原子按位异或 (XOR)', init: '0x0A', v0: '0x03', v1: '0x05', r1: '0x09', r2: '0x0C', fmt: v => String(v), mSrc: ['0x3', '0xF', '0x6', '0x5'], mGm: ['0xA', '0xA', '0xA', '0xA'], mRes: ['0x9', '0xA', '0xC', '0xF'] },
+  inc: { sym: 'inc', label: '环回自增 (INC, 上界=2)', init: 1, v0: 'lim=2', v1: 'lim=2', r1: 2, r2: 0, fmt: v => String(v), mSrc: ['L=2', 'L=2', 'L=2', 'L=2'], mGm: [0, 1, 2, 1], mRes: [1, 1, 0, 2] },
+  dec: { sym: 'dec', label: '环回自减 (DEC, 上界=2)', init: 1, v0: 'lim=2', v1: 'lim=2', r1: 0, r2: 2, fmt: v => String(v), mSrc: ['L=2', 'L=2', 'L=2', 'L=2'], mGm: [2, 1, 0, 1], mRes: [1, 1, 2, 0] }
+};
+
+// ---------------- ARCHETYPE RENDERERS ----------------
+
+// 1. Storage & Transfer (9 Ops)
+function vizAllocTile(ctx, t) {
+  const th = T();
+  const cyc = (t % 3.6) / 3.6;
+  const grow = Math.min(1, cyc / 0.45);
+  const ready = cyc > 0.45;
+  rrect(ctx, 30, 26, 210, 166, 11, th.panel, th.blue, 1.5);
+  txt(ctx, '静态类型描述符', 135, 48, th.blueText, 12, 'center', '700');
+  txt(ctx, 'loc = local | shared', 135, 82, th.ink, 11, 'center', '600', true);
+  txt(ctx, 'Local  ≤ 64 KiB', 135, 110, th.greenText, 11, 'center', '700', true);
+  txt(ctx, 'Shared ≤ 256 KiB', 135, 134, th.amberText, 11, 'center', '700', true);
+  txt(ctx, '0 < valid ≤ physical', 135, 162, th.muted, 10.5, 'center', '600', true);
+
+  drawArrow(ctx, 248, 108, 308, 108, th.blue, 2);
+  txt(ctx, 'alloc_tile', 278, 94, th.blueText, 10, 'center', '700', true);
+
+  // Physical vs Valid tile box
+  rrect(ctx, 320, 26, 410, 166, 11, th.panel, ready ? th.blue : th.panelBorder, ready ? 1.8 : 1.3);
+  txt(ctx, '%t : !pto.linx.tile_buf<local, 4×4xf32, valid=3×3>', 525, 48, th.ink, 11, 'center', '700', true);
+  const bw = 42, bh = 25, gap = 6;
+  drawMatrix(ctx, 348, 66, bw, bh, gap, 4, 4, (r, c) => (r < 3 && c < 3 ? 'uninit' : 'pad'), {
+    cellStyle: (r, c) => {
+      const inVal = r < 3 && c < 3;
+      const show = ((r * 4 + c) / 16) < grow;
+      return {
+        fill: !show ? th.bg : (inVal ? th.amberFill : th.slotFill),
+        stroke: !show ? th.panelBorder : (inVal ? th.amber : th.slotBorder),
+        text: inVal ? th.amberText : th.muted,
+        size: 9.5
+      };
+    }
+  });
+  // Status badge on right
+  rrect(ctx, 560, 74, 150, 92, 9, ready ? th.amberFill : th.slotFill, ready ? th.amber : th.slotBorder, 1.5);
+  txt(ctx, 'TileState', 635, 96, th.muted, 10.5, 'center', '600', true);
+  txt(ctx, ready ? 'UNINIT' : 'ALLOC...', 635, 122, th.amberText, 13, 'center', '800', true);
+  txt(ctx, '无有效数据，须先写后读', 635, 148, th.ink2, 10, 'center', '600');
+  drawStageNote(ctx, '分配静态形状的片上存储身份（不分配物理地址，直接 tstore 会触发未初始化报错）');
+}
+
+function vizTload(ctx, t, mode) {
+  const th = T();
+  const cyc = (t % 4.0) / 4.0;
+  // Left GM 2D strided
+  rrect(ctx, 24, 24, 290, 172, 11, th.panel, th.blue, 1.5);
+  txt(ctx, mode === 'cube' ? 'GM 二维视图 (2×2, stride=4)' : 'GM 二维视图 (2×3, stride=5)', 169, 44, th.blueText, 11.5, 'center', '700');
+  const cols = mode === 'cube' ? 4 : 5;
+  const vCols = mode === 'cube' ? 2 : 3;
+  const activeRow = cyc < 0.45 ? 0 : 1;
+  drawMatrix(ctx, 42, 66, mode === 'cube' ? 56 : 46, 36, 6, 2, cols, (r, c) => (c < vCols ? `${r * 10 + c + 1}` : 'pad'), {
+    cellStyle: (r, c) => {
+      const isPad = c >= vCols;
+      const lit = !isPad && r === activeRow && cyc < 0.82;
+      return {
+        fill: isPad ? th.slotFill : (lit ? th.blueFill : th.panel2),
+        stroke: isPad ? th.slotBorder : (lit ? th.blue : th.panelBorder),
+        text: isPad ? th.muted : (lit ? th.blueText : th.ink),
+        size: 10.5
+      };
+    }
+  });
+  txt(ctx, `跳过每行末尾 ${cols - vCols} 列 padding`, 169, 174, th.muted, 10.5, 'center', '600');
+
+  // Center DMA arrow (badge cleanly above flying packet)
+  rrect(ctx, 336, 42, 66, 24, 6, th.tealFill, th.teal, 1.2);
+  txt(ctx, mode === 'cube' ? 'CUBE' : 'TLSU', 369, 54, th.tealText, 10, 'center', '700', true);
+  drawArrow(ctx, 324, 134, 414, 134, th.teal, 2);
+  if (cyc < 0.8) {
+    const p = (cyc * 2) % 1;
+    drawPacket(ctx, { x: 314, y: 120 }, { x: 369, y: 108 }, { x: 424, y: 120 }, p, th.blue, `row ${activeRow}`);
+  }
+
+  // Right Local Tile
+  rrect(ctx, 424, 24, 312, 172, 11, th.panel, th.green, 1.5);
+  txt(ctx, mode === 'cube' ? 'Local CUBE (2×4, valid=2×2, pad=zero)' : 'Local Tile (2×3 有效矩形)', 580, 44, th.greenText, 11.5, 'center', '700');
+  const dCols = mode === 'cube' ? 4 : 3;
+  drawMatrix(ctx, mode === 'cube' ? 450 : 482, 66, mode === 'cube' ? 58 : 62, 36, 7, 2, dCols, (r, c) => {
+    const done = (r === 0 && cyc > 0.35) || (r === 1 && cyc > 0.72);
+    if (!done) return '·';
+    return c < vCols ? `${r * 10 + c + 1}` : '0x00';
+  }, {
+    cellStyle: (r, c) => {
+      const done = (r === 0 && cyc > 0.35) || (r === 1 && cyc > 0.72);
+      const isTail = c >= vCols;
+      return {
+        fill: !done ? th.slotFill : (isTail ? th.amberFill : th.greenFill),
+        stroke: !done ? th.slotBorder : (isTail ? th.amber : th.green),
+        text: !done ? th.muted : (isTail ? th.amberText : th.greenText),
+        size: 10.8
+      };
+    }
+  });
+  txt(ctx, mode === 'cube' ? 'pad=zero 填充物理尾部 → definedCellTails ✓' : '普通模式读取 2D 矩形；权重模式抽取 1D weight_view', 580, 174, th.ink2, 10.2, 'center', '600');
+  drawStageNote(ctx, mode === 'cube'
+    ? 'tload.cube 将 GM 装入 Local CUBE 布局；pad=zero 定义物理尾字节，pad=null 保留原有尾部定义状态'
+    : 'tload 按 GM 运行时元素行距 stride 逐行搬入片上 Tile（!567 扩展支持 Shared 与 1D weight_view 窗口）');
+}
+
+function vizTloadShared(ctx, t) {
+  const th = T();
+  const cyc = (t % 4.2) / 4.2;
+  const pub = cyc > 0.45;
+  rrect(ctx, 24, 34, 152, 152, 11, th.panel, th.blue, 1.5);
+  txt(ctx, 'GM 输入矩形', 100, 56, th.blueText, 11.8, 'center', '700');
+  drawMatrix(ctx, 42, 74, 54, 42, 8, 2, 2, [['a0', 'a1'], ['a2', 'a3']], {
+    cellStyle: () => ({ fill: th.blueFill, stroke: th.blue, text: th.blueText })
+  });
+
+  // PE0 issuer
+  rrect(ctx, 224, 54, 120, 112, 11, th.greenFill, th.green, 1.8);
+  txt(ctx, 'Issuer PE0', 284, 82, th.greenText, 12, 'center', '700');
+  txt(ctx, 'pe_mask = 8', 284, 106, th.ink, 11, 'center', '700', true);
+  txt(ctx, '单 PE 发起加载', 284, 134, th.muted, 10, 'center', '600');
+
+  // Shared Tile
+  rrect(ctx, 398, 28, 172, 162, 11, pub ? th.amberFill : th.panel, pub ? th.amber : th.panelBorder, pub ? 2 : 1.4);
+  txt(ctx, '%s : Shared Tile', 484, 52, pub ? th.amberText : th.ink, 11.8, 'center', '700', true);
+  rrect(ctx, 434, 68, 100, 22, 11, pub ? th.green : th.slotFill, pub ? th.green : th.slotBorder, 1.1);
+  txt(ctx, pub ? 'PUBLISHED ✓' : 'LOADING...', 484, 79, pub ? '#ffffff' : th.muted, 9.5, 'center', '700', true);
+  drawMatrix(ctx, 424, 102, 56, 34, 8, 2, 2, pub ? [['a0', 'a1'], ['a2', 'a3']] : [['·', '·'], ['·', '·']], {
+    cellStyle: () => ({ fill: pub ? th.panel : th.slotFill, stroke: pub ? th.amber : th.slotBorder, text: pub ? th.ink : th.muted })
+  });
+
+  // Core4 readers
+  for (let i = 0; i < 4; i++) {
+    const py = 28 + i * 42;
+    rrect(ctx, 634, py, 102, 34, 8, pub ? th.peFills[i] : th.slotFill, pub ? th.peColors[i] : th.slotBorder, 1.4);
+    txt(ctx, `PE${i} 可读`, 685, py + 17, pub ? th.ink : th.muted, 10.8, 'center', '700');
+  }
+
+  if (cyc <= 0.45) {
+    const p = cyc / 0.45;
+    drawPacket(ctx, { x: 176, y: 110 }, { x: 200, y: 110 }, { x: 224, y: 110 }, p, th.blue, 'GM');
+    drawPacket(ctx, { x: 344, y: 110 }, { x: 371, y: 110 }, { x: 398, y: 110 }, Math.max(0, p - 0.2) / 0.8, th.green, 'TLOAD');
+  } else {
+    const p = (cyc - 0.45) / 0.55;
+    drawRipple(ctx, 484, 120, Math.min(1, p * 1.4), th.amber);
+    for (let i = 0; i < 4; i++) {
+      drawPacket(ctx, { x: 570, y: 110 }, { x: 602, y: 70 + i * 28 }, { x: 634, y: 45 + i * 42 }, p, th.peColors[i], '');
+    }
+  }
+  drawStageNote(ctx, 'tload.shared 由单一合法 PE 发起，返回值直接为 Published 态 Shared SSA 值，4 个 PE 立即可读');
+}
+
+function vizTstore(ctx, t, isPart) {
+  const th = T();
+  const cyc = (t % 3.8) / 3.8;
+  const done = cyc > 0.58;
+  rrect(ctx, 24, 26, 224, 166, 11, th.panel, isPart ? th.amber : th.blue, 1.5);
+  txt(ctx, isPart ? 'Published Shared Tile' : 'Local Tile (2×3)', 136, 46, isPart ? th.amberText : th.blueText, 11.5, 'center', '700');
+  drawMatrix(ctx, 44, 68, 56, 38, 8, 2, 3, [['9', '8', '7'], ['6', '5', '4']], {
+    cellStyle: () => ({ fill: isPart ? th.amberFill : th.blueFill, stroke: isPart ? th.amber : th.blue, text: isPart ? th.amberText : th.blueText })
+  });
+  txt(ctx, isPart ? 'pe_mask = 12 (PE0 & PE1)' : '仅写有效矩形区域', 136, 174, th.muted, 10.5, 'center', '600', true);
+
+  if (isPart) {
+    // 4-PE mask gate in middle
+    const act = [true, true, false, false];
+    for (let i = 0; i < 4; i++) {
+      const py = 30 + i * 41;
+      rrect(ctx, 294, py, 102, 33, 8, act[i] ? th.greenFill : th.slotFill, act[i] ? th.green : th.slotBorder, 1.4);
+      txt(ctx, `PE${i} ${act[i] ? '✓ 写出' : '✗ 跳过'}`, 345, py + 16.5, act[i] ? th.greenText : th.muted, 10.5, 'center', '700');
+      if (act[i] && cyc < 0.65) {
+        drawPacket(ctx, { x: 248, y: 108 }, { x: 270, y: py + 16 }, { x: 294, y: py + 16 }, cyc / 0.65, th.amber, '');
+        drawPacket(ctx, { x: 396, y: py + 16 }, { x: 424, y: py + 16 }, { x: 454, y: 58 + i * 68 }, cyc / 0.65, th.green, `PE${i}`);
+      }
+    }
+    // Right: 2 active GM targets + 2 untouched
+    for (let i = 0; i < 2; i++) {
+      rrect(ctx, 454, 28 + i * 82, 282, 70, 10, done ? th.greenFill : th.panel, done ? th.green : th.panelBorder, 1.5);
+      txt(ctx, `PE${i} 目标 GM 视图 ${done ? '✓ 已更新' : '等待写入...'}`, 595, 63 + i * 82, done ? th.greenText : th.muted, 11.2, 'center', '700');
+    }
+    drawStageNote(ctx, 'tstore.part 仅让 pe_mask 选中的 PE 将 Published Shared 数据写出至各自对应的 GM 视图');
+  } else {
+    drawArrow(ctx, 260, 108, 366, 108, th.green, 2);
+    if (cyc < 0.65) drawPacket(ctx, { x: 248, y: 108 }, { x: 310, y: 82 }, { x: 380, y: 108 }, cyc / 0.65, th.green, 'TSTORE');
+    rrect(ctx, 380, 26, 356, 166, 11, th.panel, th.green, 1.5);
+    txt(ctx, 'GM 输出缓冲区 (2×3, stride=5)', 558, 46, th.greenText, 11.5, 'center', '700');
+    drawMatrix(ctx, 404, 68, 56, 38, 7, 2, 5, (r, c) => (c < 3 ? (done ? String(9 - r * 3 - c) : 'old') : 'keep'), {
+      cellStyle: (r, c) => {
+        const isPad = c >= 3;
+        return {
+          fill: isPad ? th.slotFill : (done ? th.greenFill : th.panel2),
+          stroke: isPad ? th.slotBorder : (done ? th.green : th.panelBorder),
+          text: isPad ? th.muted : (done ? th.greenText : th.muted),
+          size: 10.5
+        };
+      }
+    });
+    txt(ctx, 'stride 末尾 padding 列保持原值不被覆盖', 558, 174, th.muted, 10.5, 'center', '600');
+    drawStageNote(ctx, 'tstore 按二维 GM 视图行距写出片上有效区域（!567 扩展支持 Shared pe_mask 写出）');
+  }
+}
+
+function vizTmov(ctx, t) {
+  const th = T();
+  const cyc = (t % 3.6) / 3.6;
+  const done = cyc > 0.55;
+  rrect(ctx, 30, 30, 232, 160, 11, th.panel, th.blue, 1.6);
+  txt(ctx, '源 Tile (%src)', 146, 52, th.blueText, 12, 'center', '700');
+  drawMatrix(ctx, 56, 74, 54, 38, 8, 2, 3, [['1', '2', '3'], ['4', '5', '6']], {
+    cellStyle: () => ({ fill: th.blueFill, stroke: th.blue, text: th.blueText })
+  });
+
+  // Center bridge showing data + bidirectional role equivalence
+  rrect(ctx, 308, 62, 144, 92, 10, th.violetFill, th.violet, 1.6);
+  txt(ctx, 'TMOV', 380, 86, th.violetText, 13, 'center', '800', true);
+  txt(ctx, 'Local ⇄ Local', 380, 108, th.ink2, 10.5, 'center', '600', true);
+  txt(ctx, 'Local ⇄ Shared', 380, 126, th.ink2, 10.5, 'center', '600', true);
+  txt(ctx, '角色双向传播 ⇄', 380, 144, th.violetText, 10, 'center', '700');
+
+  if (cyc < 0.65) {
+    drawPacket(ctx, { x: 262, y: 110 }, { x: 380, y: 40 }, { x: 498, y: 110 }, cyc / 0.65, th.blue, 'copy');
+  } else {
+    drawPacket(ctx, { x: 498, y: 140 }, { x: 380, y: 184 }, { x: 262, y: 140 }, (cyc - 0.65) / 0.35, th.violet, 'Role ⇄');
+  }
+
+  rrect(ctx, 498, 30, 232, 160, 11, th.panel, done ? th.green : th.panelBorder, 1.6);
+  txt(ctx, '目标 Tile (%dst)', 614, 52, done ? th.greenText : th.ink, 12, 'center', '700');
+  drawMatrix(ctx, 524, 74, 54, 38, 8, 2, 3, done ? [['1', '2', '3'], ['4', '5', '6']] : [['·', '·', '·'], ['·', '·', '·']], {
+    cellStyle: () => ({ fill: done ? th.greenFill : th.slotFill, stroke: done ? th.green : th.slotBorder, text: done ? th.greenText : th.muted })
+  });
+  drawStageNote(ctx, 'tmov 统一承载 Local↔Local / Local→Shared(发布) / Shared→Local，且在两端建立静态角色等价传播边');
+}
+
+function vizTprefetchMini(ctx, t) {
+  const th = T();
+  const chunks = [{ off: 0, w: 4, c: th.blue, f: th.blueFill }, { off: 4, w: 1, c: th.green, f: th.greenFill }];
+  const total = 7;
+  const gx = 36, gy = 48, gw = 688, gh = 114;
+  const cw = gw / total, ch = gh / 3;
+  txt(ctx, '5 列矩形按 2 的幂拆分：W=4 (@+0) + W=1 (@+4)，保留 stride=7', 380, 26, th.ink, 12, 'center', '700');
+  for (let r = 0; r < 3; r++) for (let c = 0; c < total; c++) {
+    const isPad = c >= 5;
+    const chObj = c < 4 ? chunks[0] : (c < 5 ? chunks[1] : null);
+    rrect(ctx, gx + c * cw + 2, gy + r * ch + 2, cw - 4, ch - 4, 5, isPad ? th.slotFill : chObj.f, isPad ? th.slotBorder : chObj.c, 1.2);
+    if (r === 0) txt(ctx, isPad ? 'pad' : `c${c}`, gx + (c + 0.5) * cw, gy + ch * 0.5, isPad ? th.muted : th.ink, 10.5, 'center', '700', true);
+  }
+  const cyc = (t % 3.0) / 3.0;
+  const idx = cyc < 0.55 ? 0 : 1;
+  const lp = idx === 0 ? cyc / 0.55 : (cyc - 0.55) / 0.45;
+  const cur = chunks[idx];
+  const sx = gx + cur.off * cw, sw = cur.w * cw;
+  rrect(ctx, sx, gy, sw, gh, 6, null, th.ink, 2.2);
+  ctx.fillStyle = cur.c;
+  ctx.fillRect(sx + 3, gy + easeInOut(lp) * (gh - 8), sw - 6, 6);
+  txt(ctx, `当前预取子矩形：Width=${cur.w} @ +${cur.off}`, 380, 184, cur.c, 11.5, 'center', '700', true);
+  drawStageNote(ctx, 'tprefetch 将任意非 2 的幂列宽自动拆解并发出预取提示，无片上 Tile 写入副作用');
+}
+
+function vizGmov(ctx, t) {
+  const th = T();
+  const cyc = (t % 3.6) / 3.6;
+  const nodes = [
+    { x: 140, y: 40, lbl: 'PE 0', val: 'v0', col: th.peColors[0], fill: th.peFills[0] },
+    { x: 470, y: 40, lbl: 'PE 1', val: 'v1', col: th.peColors[1], fill: th.peFills[1] },
+    { x: 470, y: 132, lbl: 'PE 2', val: 'v2', col: th.peColors[2], fill: th.peFills[2] },
+    { x: 140, y: 132, lbl: 'PE 3', val: 'v3', col: th.peColors[3], fill: th.peFills[3] }
+  ];
+  const swapped = cyc > 0.65;
+  nodes.forEach((n, i) => {
+    const src = nodes[(i + 3) % 4];
+    rrect(ctx, n.x, n.y, 150, 62, 10, n.fill, n.col, 1.8);
+    txt(ctx, `${n.lbl} (Local Vec)`, n.x + 75, n.y + 20, th.ink, 11.5, 'center', '700');
+    txt(ctx, swapped ? `dst ← ${src.val} (from ${src.lbl})` : `src = ${n.val}`, n.x + 75, n.y + 42, n.col, 10.5, 'center', '700', true);
+  });
+  // Ring exchange packets
+  const p = Math.min(1, cyc / 0.68);
+  if (cyc < 0.72) {
+    drawPacket(ctx, { x: 290, y: 71 }, { x: 380, y: 48 }, { x: 470, y: 71 }, p, th.peColors[0], 'v0→PE1');
+    drawPacket(ctx, { x: 545, y: 102 }, { x: 575, y: 117 }, { x: 545, y: 132 }, p, th.peColors[1], '');
+    drawPacket(ctx, { x: 470, y: 163 }, { x: 380, y: 186 }, { x: 290, y: 163 }, p, th.peColors[2], 'v2→PE3');
+    drawPacket(ctx, { x: 215, y: 132 }, { x: 185, y: 117 }, { x: 215, y: 102 }, p, th.peColors[3], '');
+  }
+  rrect(ctx, 325, 92, 110, 44, 8, th.panel, th.panelBorder, 1.3);
+  txt(ctx, 'GMOV<15>', 380, 108, th.blueText, 11, 'center', '800', true);
+  txt(ctx, 'peer_tid ∈ [0,3]', 380, 125, th.muted, 9.8, 'center', '600', true);
+  drawStageNote(ctx, 'gmov 让目标 PE 直接读取同伴 PE 的 Local tile（支持环形交换/广播，双端强制 Vec 角色）');
+}
+
+// 2. Baseline Arithmetic & Row Ops (6 Ops)
+function vizTadd(ctx, t) {
+  const th = T();
+  const A = [[1, 2, 3], [4, 5, 6]], B = [[10, 20, 30], [1, 2, 3]];
+  const step = Math.floor(t * 2.4) % 7;
+  const ar = Math.floor(Math.min(step, 5) / 3), ac = Math.min(step, 5) % 3;
+
+  rrect(ctx, 22, 30, 206, 152, 11, th.panel, th.blue, 1.5);
+  txt(ctx, 'lhs (2×3)', 125, 50, th.blueText, 11.5, 'center', '700');
+  drawMatrix(ctx, 42, 70, 50, 40, 8, 2, 3, A, {
+    cellStyle: (r, c) => ({
+      fill: r === ar && c === ac ? th.blue : th.blueFill,
+      stroke: th.blue,
+      text: r === ar && c === ac ? '#ffffff' : th.blueText
+    })
+  });
+
+  txt(ctx, '+', 248, 114, th.ink, 22, 'center', '800');
+
+  rrect(ctx, 268, 30, 206, 152, 11, th.panel, th.violet, 1.5);
+  txt(ctx, 'rhs (2×3)', 371, 50, th.violetText, 11.5, 'center', '700');
+  drawMatrix(ctx, 288, 70, 50, 40, 8, 2, 3, B, {
+    cellStyle: (r, c) => ({
+      fill: r === ar && c === ac ? th.violet : th.violetFill,
+      stroke: th.violet,
+      text: r === ar && c === ac ? '#ffffff' : th.violetText
+    })
+  });
+
+  drawArrow(ctx, 484, 114, 522, 114, th.green, 2);
+
+  rrect(ctx, 532, 30, 206, 152, 11, th.panel, th.green, 1.5);
+  txt(ctx, 'dst = lhs + rhs', 635, 50, th.greenText, 11.5, 'center', '700');
+  drawMatrix(ctx, 552, 70, 50, 40, 8, 2, 3, (r, c) => (r * 3 + c <= step ? A[r][c] + B[r][c] : '·'), {
+    cellStyle: (r, c) => {
+      const idx = r * 3 + c;
+      const cur = idx === Math.min(step, 5);
+      const done = idx <= step;
+      return {
+        fill: cur ? th.green : (done ? th.greenFill : th.slotFill),
+        stroke: done ? th.green : th.slotBorder,
+        text: cur ? '#ffffff' : (done ? th.greenText : th.muted)
+      };
+    }
+  });
+  drawStageNote(ctx, `当前元素 [${ar},${ac}]：${A[ar][ac]} + ${B[ar][ac]} = ${A[ar][ac] + B[ar][ac]}（输出须与输入独立，支持 Local 分片视图）`, th.greenText);
+}
+
+function vizTexp(ctx, t) {
+  const th = T();
+  const X = [[0, 1, -1], [2, 0.5, 0]];
+  const Y = [['1.00', '2.72', '0.37'], ['7.39', '1.65', '1.00']];
+  const step = Math.floor(t * 2.2) % 7;
+  const ar = Math.floor(Math.min(step, 5) / 3), ac = Math.min(step, 5) % 3;
+
+  rrect(ctx, 26, 30, 236, 152, 11, th.panel, th.blue, 1.5);
+  txt(ctx, 'src (2×3 f32)', 144, 50, th.blueText, 11.5, 'center', '700');
+  drawMatrix(ctx, 48, 72, 60, 40, 8, 2, 3, X, {
+    cellStyle: (r, c) => ({
+      fill: r === ar && c === ac ? th.blue : th.blueFill,
+      stroke: th.blue,
+      text: r === ar && c === ac ? '#ffffff' : th.blueText
+    })
+  });
+
+  // Center exp curve badge
+  rrect(ctx, 314, 62, 132, 90, 11, th.violetFill, th.violet, 1.8);
+  txt(ctx, 'y = eˣ', 380, 90, th.violetText, 16, 'center', '800', true);
+  txt(ctx, `e^(${X[ar][ac]}) ≈ ${Y[ar][ac]}`, 380, 124, th.ink, 11, 'center', '700', true);
+  drawArrow(ctx, 268, 108, 308, 108, th.blue, 2);
+  drawArrow(ctx, 452, 108, 492, 108, th.green, 2);
+
+  rrect(ctx, 498, 30, 236, 152, 11, th.panel, th.green, 1.5);
+  txt(ctx, 'dst = exp(src)', 616, 50, th.greenText, 11.5, 'center', '700');
+  drawMatrix(ctx, 520, 72, 60, 40, 8, 2, 3, (r, c) => (r * 3 + c <= step ? Y[r][c] : '·'), {
+    cellStyle: (r, c) => {
+      const idx = r * 3 + c, cur = idx === Math.min(step, 5), done = idx <= step;
+      return {
+        fill: cur ? th.green : (done ? th.greenFill : th.slotFill),
+        stroke: done ? th.green : th.slotBorder,
+        text: cur ? '#ffffff' : (done ? th.greenText : th.muted)
+      };
+    }
+  });
+  drawStageNote(ctx, '逐元素计算以 e 为底的指数（Softmax 流程：trowmax → trowexpandsub → texp → trowsum → trowexpanddiv）');
+}
+
+function vizRowReduce(ctx, t, kind) {
+  const th = T();
+  const isMax = kind === 'max';
+  const M = isMax ? [[-3, 5, 1, 2], [4, 2, 0, -1], [1, 3, 9, 6]] : [[3, 1, 2, 4], [5, 0, 2, 1], [2, 2, 3, 3]];
+  const R = isMax ? [5, 4, 9] : [10, 8, 10];
+  const winC = [1, 0, 2];
+  const cyc = (t % 3.9) / 3.9;
+  const activeR = Math.min(2, Math.floor(cyc * 3));
+  const localP = (cyc * 3) % 1;
+
+  rrect(ctx, 30, 24, 340, 174, 11, th.panel, th.blue, 1.5);
+  txt(ctx, 'src (3×4 有效区域)', 200, 44, th.blueText, 11.5, 'center', '700');
+  drawMatrix(ctx, 56, 62, 66, 36, 8, 3, 4, M, {
+    cellStyle: (r, c) => {
+      const isRow = r === activeR;
+      const isWin = isMax && r <= activeR && c === winC[r] && (r < activeR || localP > 0.45);
+      return {
+        fill: isWin ? th.amberFill : (isRow ? th.blueFill : th.slotFill),
+        stroke: isWin ? th.amber : (isRow ? th.blue : th.slotBorder),
+        text: isWin ? th.amberText : (isRow ? th.blueText : th.ink2),
+        lw: isWin ? 2 : 1.2
+      };
+    }
+  });
+  // Sweeping horizontal bar on active row
+  const sy = 62 + activeR * 44;
+  ctx.fillStyle = isMax ? th.amber : th.teal;
+  ctx.globalAlpha = 0.28;
+  ctx.fillRect(56, sy, Math.min(288, localP * 320), 36);
+  ctx.globalAlpha = 1;
+
+  // Center op badge cleanly above the row sweep rail
+  rrect(ctx, 396, 26, 122, 46, 9, th.violetFill, th.violet, 1.5);
+  txt(ctx, isMax ? 'ROW MAX' : 'ROW SUM', 457, 42, th.violetText, 11, 'center', '800', true);
+  txt(ctx, `row ${activeR} → ${R[activeR]}`, 457, 59, th.ink, 10.2, 'center', '700', true);
+  drawPacket(ctx, { x: 370, y: Math.max(106, sy + 18) }, { x: 457, y: Math.max(110, sy + 18) }, { x: 544, y: sy + 18 }, localP, isMax ? th.amber : th.green, String(R[activeR]));
+
+  // Right R x 1 result
+  rrect(ctx, 544, 24, 186, 174, 11, th.panel, th.green, 1.5);
+  txt(ctx, 'dst (3×1 单列结果)', 637, 44, th.greenText, 11.5, 'center', '700');
+  drawMatrix(ctx, 594, 62, 86, 36, 8, 3, 1, (r) => (r < activeR || (r === activeR && localP > 0.65) ? R[r] : '·'), {
+    cellStyle: (r) => {
+      const done = r < activeR || (r === activeR && localP > 0.65);
+      return { fill: done ? th.greenFill : th.slotFill, stroke: done ? th.green : th.slotBorder, text: done ? th.greenText : th.muted, size: 12 };
+    }
+  });
+  drawStageNote(ctx, isMax
+    ? `按行归约求最大值：dst[${activeR}, 0] = max([${M[activeR].join(', ')}]) = ${R[activeR]}（忽略填充列）`
+    : `按行归约求和：dst[${activeR}, 0] = sum([${M[activeR].join(', ')}]) = ${R[activeR]}（仅归约有效列）`);
+}
+
+function vizRowExpand(ctx, t, kind) {
+  const th = T();
+  const isSub = kind === 'sub';
+  const A = isSub ? [[5, 7, 10], [8, 6, 4]] : [[2, 4, 6], [3, 6, 9]];
+  const V = isSub ? [5, 4] : [12, 18];
+  const O = isSub ? [['0', '2', '5'], ['4', '2', '0']] : [['0.17', '0.33', '0.50'], ['0.17', '0.33', '0.50']];
+  const cyc = (t % 3.6) / 3.6;
+  const activeR = cyc < 0.5 ? 0 : 1;
+  const lp = (cyc * 2) % 1;
+
+  rrect(ctx, 20, 30, 214, 152, 11, th.panel, th.blue, 1.5);
+  txt(ctx, 'src (2×3)', 127, 50, th.blueText, 11.5, 'center', '700');
+  drawMatrix(ctx, 38, 72, 54, 40, 8, 2, 3, A, {
+    cellStyle: (r) => ({ fill: r === activeR ? th.blueFill : th.slotFill, stroke: r === activeR ? th.blue : th.slotBorder, text: r === activeR ? th.blueText : th.ink2 })
+  });
+
+  txt(ctx, isSub ? '−' : '÷', 252, 114, th.ink, 20, 'center', '800');
+
+  rrect(ctx, 270, 30, 118, 152, 11, th.panel, th.amber, 1.5);
+  txt(ctx, 'row (2×1)', 329, 50, th.amberText, 11.5, 'center', '700');
+  drawMatrix(ctx, 294, 72, 70, 40, 8, 2, 1, (r) => V[r], {
+    cellStyle: (r) => ({ fill: r === activeR ? th.amber : th.amberFill, stroke: th.amber, text: r === activeR ? '#ffffff' : th.amberText })
+  });
+
+  // Broadcast fan-out rays
+  const by = 92 + activeR * 48;
+  for (let c = 0; c < 3; c++) {
+    drawPacket(ctx, { x: 388, y: by }, { x: 450, y: by - 14 + c * 14 }, { x: 528 + c * 62, y: by }, lp, th.amber, c === 1 ? `广播 ${V[activeR]}` : '');
+  }
+
+  rrect(ctx, 494, 30, 246, 152, 11, th.panel, th.green, 1.5);
+  txt(ctx, isSub ? 'dst = src − row[r,0]' : 'dst = src / row[r,0]', 617, 50, th.greenText, 11.5, 'center', '700');
+  drawMatrix(ctx, 514, 72, 62, 40, 8, 2, 3, (r, c) => (r < activeR || (r === activeR && lp > 0.6) ? O[r][c] : '·'), {
+    cellStyle: (r) => {
+      const done = r < activeR || (r === activeR && lp > 0.6);
+      return { fill: done ? th.greenFill : th.slotFill, stroke: done ? th.green : th.slotBorder, text: done ? th.greenText : th.muted };
+    }
+  });
+  drawStageNote(ctx, isSub
+    ? `行广播减：第 ${activeR} 行每列分别减去行标量 ${V[activeR]} → [${O[activeR].join(', ')}]`
+    : `行广播除：第 ${activeR} 行每列分别除以行标量 ${V[activeR]} → [${O[activeR].join(', ')}]`);
+}
+
+// 3. Reader, Writer & Views (10 Ops)
+function vizReinterpret(ctx, t) {
+  const th = T();
+  const cyc = (t % 4.0) / 4.0;
+  const asFloat = cyc > 0.45;
+  rrect(ctx, 48, 26, 664, 74, 11, th.panel, th.panelBorder, 1.5);
+  txt(ctx, '同一块片上原始 32-bit 比特位（零拷贝，无物理搬运）', 380, 44, th.muted, 11, 'center', '600');
+  const bytes = ['0x3F (S=0,E=127)', '0x80 (M=0)', '0x00', '0x00'];
+  bytes.forEach((b, i) => {
+    rrect(ctx, 74 + i * 156, 58, 144, 32, 7, th.blueFill, th.blue, 1.4);
+    txt(ctx, b, 146 + i * 156, 74, th.blueText, 10.5, 'center', '700', true);
+  });
+
+  // Sliding view lens
+  const lensX = lerp(90, 430, easeInOut(Math.max(0, Math.min(1, (cyc - 0.3) / 0.25))));
+  rrect(ctx, 84, 120, 260, 76, 11, !asFloat ? th.amberFill : th.panel, !asFloat ? th.amber : th.panelBorder, !asFloat ? 2 : 1.2);
+  txt(ctx, '原视图：i32', 214, 144, !asFloat ? th.amberText : th.muted, 12, 'center', '700', true);
+  txt(ctx, '1,065,353,216 (0x3F800000)', 214, 172, th.ink, 11.5, 'center', '700', true);
+
+  rrect(ctx, 416, 120, 260, 76, 11, asFloat ? th.greenFill : th.panel, asFloat ? th.green : th.panelBorder, asFloat ? 2 : 1.2);
+  txt(ctx, 'reinterpret_tile<f32> 只读别名', 546, 144, asFloat ? th.greenText : th.muted, 12, 'center', '700', true);
+  txt(ctx, '+1.000000f (IEEE-754)', 546, 172, th.ink, 12, 'center', '800', true);
+
+  drawArrow(ctx, 354, 158, 406, 158, th.violet, 2);
+  txt(ctx, '等位宽 ≥8b', 380, 142, th.violetText, 10, 'center', '700');
+  drawStageNote(ctx, 'reinterpret_tile 保留位模式以等位宽新类型只读解释数据（无转换、无拷贝）');
+}
+
+function vizReaderOp(ctx, t, isRead) {
+  const th = T();
+  const cyc = (t % 3.8) / 3.8;
+  const off = isRead ? (Math.floor(t / 1.5) % 3) : 0;
+  rrect(ctx, 26, 26, 250, 168, 11, th.panel, th.blue, 1.5);
+  txt(ctx, '父 Tile (4×32 · 4 个 128B CELL)', 151, 46, th.blueText, 11.2, 'center', '700');
+  for (let i = 0; i < 4; i++) {
+    const sel = isRead ? (i === off) : (i === 0 || i === 2);
+    rrect(ctx, 44, 62 + i * 31, 214, 25, 6, sel ? th.blueFill : th.slotFill, sel ? th.blue : th.slotBorder, sel ? 1.8 : 1.1);
+    txt(ctx, `CELL ${i} (offset=${i} · 128B)`, 151, 74.5 + i * 31, sel ? th.blueText : th.muted, 10.5, 'center', '700', true);
+  }
+
+  // Reader handle in middle
+  rrect(ctx, 316, 66, 134, 86, 10, th.violetFill, th.violet, 1.7);
+  txt(ctx, 'TileReader<P>', 383, 94, th.violetText, 11.5, 'center', '800', true);
+  txt(ctx, isRead ? `read[off=${off}]` : '只读借用句柄', 383, 122, th.ink, 10.8, 'center', '700', true);
+  drawArrow(ctx, 280, 110, 312, 110, th.blue, 2);
+
+  if (isRead) {
+    drawPacket(ctx, { x: 258, y: 74 + off * 31 }, { x: 383, y: 110 }, { x: 498, y: 110 }, cyc, th.green, `CELL ${off}`);
+    rrect(ctx, 498, 52, 236, 116, 11, th.greenFill, th.green, 1.8);
+    txt(ctx, `read_view<P, Part>`, 616, 80, th.greenText, 12, 'center', '800', true);
+    txt(ctx, `起点 = CELL ${off} (${off * 128}B)`, 616, 108, th.ink, 11.2, 'center', '700', true);
+    txt(ctx, '零拷贝视图 · 可被多消费者复用', 616, 138, th.ink2, 10.5, 'center', '600');
+    drawStageNote(ctx, `tile_read 按 128B CELL 偏移切分只读分片（当前演示 cell_offset=${off}，支持可选动态 valid_rows/cols）`);
+  } else {
+    drawArrow(ctx, 454, 92, 514, 68, th.green, 1.8);
+    drawArrow(ctx, 454, 128, 514, 150, th.teal, 1.8);
+    rrect(ctx, 518, 36, 214, 64, 10, th.greenFill, th.green, 1.5);
+    txt(ctx, '消费者 A · tile_read[0]', 625, 68, th.greenText, 11, 'center', '700', true);
+    rrect(ctx, 518, 118, 214, 64, 10, th.tealFill, th.teal, 1.5);
+    txt(ctx, '消费者 B · tile_read[2]', 625, 150, th.tealText, 11, 'center', '700', true);
+    drawStageNote(ctx, 'tile_reader 借用父 tile 或 predicate_ref，可派生任意多个不重叠或重叠的只读分片');
+  }
+}
+
+function vizWriterStage(ctx, t, stage) {
+  const th = T();
+  const cyc = (t % 3.8) / 3.8;
+  const hit = cyc > 0.45;
+  const stateMap = {
+    tile_writer: { filled: [], target: -1, stBefore: 'NEW', stAfter: 'OPEN (等待提交)', lbl: '创建 TileWriter<P> 组装会话' },
+    writer_first: { filled: [], target: 0, stBefore: 'OPEN', stAfter: 'IN_PROGRESS (首段已提交)', lbl: 'writer_first 提交首段 CELL 0（单次消费）' },
+    writer_middle: { filled: [0], target: 1, stBefore: 'IN_PROGRESS', stAfter: 'IN_PROGRESS (中段已提交)', lbl: 'writer_middle 提交中间片段 CELL 1' },
+    writer_last: { filled: [0, 1, 2], target: 3, stBefore: 'IN_PROGRESS', stAfter: 'READY_TO_FINISH ✓', lbl: 'writer_last 提交末段 CELL 3，进入可 finish 态' },
+    writer_single: { filled: [], target: 0, stBefore: 'OPEN', stAfter: 'READY_TO_FINISH ✓', lbl: 'writer_single 单段直接提交（起止合一）' },
+    writer_finish: { filled: [0, 1, 2, 3], target: -2, stBefore: 'READY', stAfter: 'PUBLISHED / SSA %tile ✓', lbl: 'writer_finish 封闭组装，产出完整父 Tile SSA 值' }
+  };
+  const cfg = stateMap[stage];
+
+  // Left: Writer stage producer
+  rrect(ctx, 26, 46, 196, 128, 11, th.panel, th.violet, 1.6);
+  txt(ctx, `pto.linx.${stage}`, 124, 76, th.violetText, 11.5, 'center', '800', true);
+  txt(ctx, stage === 'writer_finish' ? '核验覆盖率与状态' : (stage === 'tile_writer' ? '零输入 · 创建句柄' : 'write_view 单次消费'), 124, 108, th.ink2, 10.6, 'center', '600');
+  rrect(ctx, 50, 128, 148, 28, 7, th.violetFill, th.violet, 1.2);
+  txt(ctx, hit ? cfg.stAfter.split(' ')[0] : cfg.stBefore, 124, 142, th.violetText, 10.5, 'center', '700', true);
+
+  // Center: 4-CELL parent frame
+  rrect(ctx, 286, 26, 256, 168, 11, th.panel, stage === 'writer_finish' && hit ? th.green : th.blue, 1.7);
+  txt(ctx, '父 Tile 组装框 (4 CELL)', 414, 46, th.ink, 11.5, 'center', '700');
+  for (let i = 0; i < 4; i++) {
+    const pre = cfg.filled.includes(i);
+    const now = cfg.target === i && hit;
+    const isTgt = cfg.target === i;
+    const fill = (pre || now) ? th.greenFill : (isTgt ? th.amberFill : th.slotFill);
+    const bd = (pre || now) ? th.green : (isTgt ? th.amber : th.slotBorder);
+    rrect(ctx, 306, 62 + i * 31, 216, 25, 6, fill, bd, isTgt ? 1.8 : 1.2);
+    const stxt = pre ? `CELL ${i} ✓ 已写入` : (now ? `CELL ${i} ✓ ${stage.replace('writer_', '')} 写入` : (isTgt ? `CELL ${i} ← 待写入` : `CELL ${i} (空)`));
+    txt(ctx, stxt, 414, 74.5 + i * 31, (pre || now) ? th.greenText : (isTgt ? th.amberText : th.muted), 10.3, 'center', '700', true);
+  }
+  if (cfg.target >= 0 && cyc <= 0.55) {
+    drawPacket(ctx, { x: 222, y: 110 }, { x: 264, y: 74 + cfg.target * 31 }, { x: 306, y: 74 + cfg.target * 31 }, cyc / 0.55, th.violet, stage.replace('writer_', ''));
+  }
+  if (stage === 'writer_finish' && cyc < 0.6) {
+    const sy = lerp(60, 184, cyc / 0.6);
+    ctx.strokeStyle = th.green; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(298, sy); ctx.lineTo(530, sy); ctx.stroke();
+  }
+
+  // Right: Output state
+  const ready = stage === 'writer_last' || stage === 'writer_single' || stage === 'writer_finish';
+  rrect(ctx, 578, 52, 158, 116, 11, ready && hit ? th.greenFill : th.panel2, ready && hit ? th.green : th.panelBorder, 1.5);
+  txt(ctx, stage === 'writer_finish' ? '输出 SSA %tile' : 'Writer 状态机', 657, 80, th.ink, 11.5, 'center', '700');
+  txt(ctx, hit ? cfg.stAfter : cfg.stBefore, 657, 114, ready && hit ? th.greenText : th.ink2, 10.5, 'center', '700');
+  if (stage === 'writer_finish' && hit) {
+    drawPacket(ctx, { x: 542, y: 110 }, { x: 560, y: 110 }, { x: 578, y: 110 }, Math.min(1, (cyc - 0.45) / 0.35), th.green, '%tile');
+  }
+  drawStageNote(ctx, cfg.lbl);
+}
+
+function vizWriterCore4(ctx, t) {
+  const th = T();
+  const cyc = (t % 4.0) / 4.0;
+  for (let i = 0; i < 4; i++) {
+    const py = 24 + i * 44;
+    rrect(ctx, 24, py, 168, 36, 8, th.peFills[i], th.peColors[i], 1.5);
+    txt(ctx, `PE${i}: single @ +${i * 4}`, 108, py + 18, th.ink, 10.6, 'center', '700', true);
+    if (cyc < 0.55) {
+      drawPacket(ctx, { x: 192, y: py + 18 }, { x: 256, y: py + 18 }, { x: 312, y: py + 18 }, cyc / 0.55, th.peColors[i], '');
+    }
+  }
+  const pub = cyc > 0.62;
+  rrect(ctx, 312, 22, 274, 174, 11, th.panel, pub ? th.green : th.amber, 1.8);
+  txt(ctx, 'Shared Tile (4 PE × 4 CELL)', 449, 40, pub ? th.greenText : th.amberText, 11.2, 'center', '700');
+  for (let p = 0; p < 4; p++) {
+    const filled = cyc > 0.45 + p * 0.03;
+    rrect(ctx, 326, 54 + p * 34, 246, 26, 6, filled ? th.peFills[p] : th.slotFill, filled ? th.peColors[p] : th.slotBorder, 1.3);
+    txt(ctx, `CELL ${p * 4}..${p * 4 + 3}  ${filled ? `← PE${p} ✓` : '(待写入)'}`, 449, 67 + p * 34, filled ? th.ink : th.muted, 10.3, 'center', '700', true);
+  }
+  rrect(ctx, 616, 60, 122, 98, 10, pub ? th.greenFill : th.panel2, pub ? th.green : th.panelBorder, 1.6);
+  txt(ctx, 'switch(corePe())', 677, 88, th.blueText, 10.2, 'center', '700', true);
+  txt(ctx, pub ? 'PUBLISHED ✓' : '组装中...', 677, 122, pub ? th.greenText : th.muted, 11.5, 'center', '800', true);
+  drawStageNote(ctx, 'writer_core4 按 4 个 PE 的 stages 与 cell_offsets 数组物化各自视图，协同填满整块 Shared Tile');
+}
+
+// 4. Sequence & On-Chip Indexing (8 Ops)
+function vizSeqGen(ctx, t, mode) {
+  const th = T();
+  const cyc = (t % 3.6) / 3.6;
+  if (mode === 'tci') {
+    const n = 8;
+    const prog = Math.floor(cyc * (n + 2));
+    rrect(ctx, 30, 32, 700, 158, 11, th.panel, th.blue, 1.5);
+    txt(ctx, '1D 连续序号生成 · start = 10, desc = false（Role: Vec · 列宽 ≤ 65535）', 380, 56, th.blueText, 12, 'center', '700');
+    drawMatrix(ctx, 62, 86, 72, 62, 9, 1, n, (_, c) => (c < prog ? String(10 + c) : '·'), {
+      cellStyle: (_, c) => ({
+        fill: c === prog - 1 ? th.blue : (c < prog ? th.blueFill : th.slotFill),
+        stroke: c < prog ? th.blue : th.slotBorder,
+        text: c === prog - 1 ? '#ffffff' : (c < prog ? th.blueText : th.muted),
+        size: 14
+      })
+    });
+    drawStageNote(ctx, 'tci 从给定整数起沿列生成单调递增或递减的 1D 序列，输出角色约束为 Vec');
+    return;
+  }
+  const rows = 4, cols = 4;
+  const prog = Math.floor(cyc * (rows * cols + 3));
+  const titleMap = {
+    'tci.2d': 'tci.2d：v[r,c] = start(0) + r×10 + c×1（Role: Left）',
+    'tci.row': 'tci.row：每行全部有效列共享行号 r（Role: Left）',
+    'tci.col': 'tci.col：每列全部有效行共享列号 c（Role: Left）',
+    ttri: 'ttri：单位下三角矩阵 r ≥ c ? 1 : 0（自由推导角色，可推 Right）'
+  };
+  rrect(ctx, 28, 22, 430, 178, 11, th.panel, mode === 'ttri' ? th.violet : th.blue, 1.5);
+  txt(ctx, titleMap[mode], 243, 42, mode === 'ttri' ? th.violetText : th.blueText, 11, 'center', '700');
+  drawMatrix(ctx, 84, 58, 72, 30, 7, rows, cols, (r, c) => {
+    const idx = r * cols + c;
+    if (idx >= prog) return '·';
+    if (mode === 'tci.2d') return r * 10 + c;
+    if (mode === 'tci.row') return r;
+    if (mode === 'tci.col') return c;
+    return r >= c ? 1 : 0;
+  }, {
+    cellStyle: (r, c) => {
+      const idx = r * cols + c, done = idx < prog, cur = idx === prog - 1;
+      if (mode === 'ttri') {
+        const one = r >= c;
+        return {
+          fill: !done ? th.slotFill : (one ? (cur ? th.violet : th.violetFill) : th.panel2),
+          stroke: !done ? th.slotBorder : (one ? th.violet : th.panelBorder),
+          text: !done ? th.muted : (one ? (cur ? '#ffffff' : th.violetText) : th.muted)
+        };
+      }
+      return {
+        fill: cur ? th.blue : (done ? th.blueFill : th.slotFill),
+        stroke: done ? th.blue : th.slotBorder,
+        text: cur ? '#ffffff' : (done ? th.blueText : th.muted)
+      };
+    }
+  });
+  // Right info box
+  rrect(ctx, 480, 38, 252, 146, 11, th.panel2, th.panelBorder, 1.3);
+  txt(ctx, '生成规则与角色约束', 606, 62, th.ink, 11.8, 'center', '700');
+  const lines = mode === 'tci.2d' ? ['row_step = 10', 'col_step = 1', '目标角色：Left']
+    : (mode === 'tci.row' ? ['dst[r, :] = start + r', '支持正/负行步长', '目标角色：Left']
+    : (mode === 'tci.col' ? ['dst[:, c] = start + c', '每行共享列坐标', '目标角色：Left']
+    : ['下三角及对角线 = 1', '严格上三角 = 0', '不硬绑角色（可接 tmatmul）']));
+  lines.forEach((s, i) => txt(ctx, s, 606, 94 + i * 26, i === 2 ? th.violetText : th.ink2, 11, 'center', i === 2 ? '700' : '600', i < 2));
+  drawStageNote(ctx, titleMap[mode]);
+}
+
+function vizOnChipIdx(ctx, t, isScatter) {
+  const th = T();
+  const cyc = (t % 3.8) / 3.8;
+  const activeC = Math.min(2, Math.floor(cyc * 3));
+  const lp = (cyc * 3) % 1;
+  const src = [['A0', 'B0', 'C0'], ['A1', 'B1', 'C1'], ['A2', 'B2', 'C2']];
+  const idx = [[2, 0, 1], [1, 2, 0], [0, 1, 2]];
+  // Scatter leaves one slot unhit on col 0 to show zeroing
+  const sIdx = [[2, 1, 0], [2, 2, 1], [0, 0, 2]];
+  const curIdx = isScatter ? sIdx : idx;
+
+  rrect(ctx, 20, 26, 210, 168, 11, th.panel, th.blue, 1.5);
+  txt(ctx, 'src (3×3 Local)', 125, 45, th.blueText, 11.2, 'center', '700');
+  drawMatrix(ctx, 38, 62, 52, 34, 7, 3, 3, src, {
+    cellStyle: (r, c) => ({ fill: c === activeC ? th.blueFill : th.slotFill, stroke: c === activeC ? th.blue : th.slotBorder, text: c === activeC ? th.blueText : th.ink2 })
+  });
+
+  rrect(ctx, 254, 26, 210, 168, 11, th.panel, th.amber, 1.5);
+  txt(ctx, isScatter ? '目标行号 idx (同列散射)' : '源行号 idx (同列聚集)', 359, 45, th.amberText, 11.2, 'center', '700');
+  drawMatrix(ctx, 272, 62, 52, 34, 7, 3, 3, curIdx, {
+    cellStyle: (r, c) => ({ fill: c === activeC ? th.amberFill : th.slotFill, stroke: c === activeC ? th.amber : th.slotBorder, text: c === activeC ? th.amberText : th.ink2 })
+  });
+
+  rrect(ctx, 488, 26, 250, 168, 11, th.panel, th.green, 1.5);
+  txt(ctx, isScatter ? 'dst（未命中槽位清零）' : 'dst[r,c] = src[idx[r,c], c]', 613, 45, th.greenText, 11.2, 'center', '700');
+  const out = isScatter
+    ? [['A2', 'B2', 'C0'], ['0', 'B0', 'C1'], ['A1', 'B1', 'C2']]
+    : [['A2', 'B0', 'C1'], ['A1', 'B2', 'C0'], ['A0', 'B1', 'C2']];
+  drawMatrix(ctx, 526, 62, 54, 34, 7, 3, 3, (r, c) => (c < activeC || (c === activeC && lp > 0.55) ? out[r][c] : '·'), {
+    cellStyle: (r, c) => {
+      const done = c < activeC || (c === activeC && lp > 0.55);
+      const isZero = done && out[r][c] === '0';
+      return {
+        fill: !done ? th.slotFill : (isZero ? th.roseFill : th.greenFill),
+        stroke: !done ? th.slotBorder : (isZero ? th.rose : th.green),
+        text: !done ? th.muted : (isZero ? th.roseText : th.greenText)
+      };
+    }
+  });
+  drawPacket(ctx, { x: 180, y: 112 }, { x: 359, y: 20 }, { x: 526 + activeC * 61 + 27, y: 112 }, lp, th.green, `col ${activeC}`);
+  drawStageNote(ctx, isScatter
+    ? `tscatter 将 src 同列元素散射到 idx 指定目标行（当前列 ${activeC}），未被命中的目标槽位自动清零`
+    : `tgather 按 idx 在同列内独立查表选取源行（当前列 ${activeC}），列坐标保持不变`);
+}
+
+function vizTlea(ctx, t) {
+  const th = T();
+  const idxs = [0, 1, 2, 5];
+  const cyc = (t % 3.6) / 3.6;
+  const active = Math.min(3, Math.floor(cyc * 4));
+  rrect(ctx, 26, 36, 224, 146, 11, th.panel, th.blue, 1.5);
+  txt(ctx, '逻辑元素索引 (%idx)', 138, 58, th.blueText, 11.5, 'center', '700');
+  drawMatrix(ctx, 44, 86, 42, 46, 6, 1, 4, (r, c) => idxs[c], {
+    cellStyle: (_, c) => ({ fill: c === active ? th.blue : th.blueFill, stroke: th.blue, text: c === active ? '#ffffff' : th.blueText, size: 13 })
+  });
+
+  rrect(ctx, 294, 58, 172, 102, 11, th.violetFill, th.violet, 1.8);
+  txt(ctx, 'TLEA 换算', 380, 84, th.violetText, 12.5, 'center', '800');
+  txt(ctx, 'element_bits = 32', 380, 108, th.ink, 11, 'center', '700', true);
+  txt(ctx, `× 4 Bytes`, 380, 134, th.violetText, 13, 'center', '800', true);
+  drawArrow(ctx, 254, 109, 290, 109, th.blue, 2);
+  drawArrow(ctx, 470, 109, 506, 109, th.green, 2);
+
+  rrect(ctx, 510, 36, 224, 146, 11, th.panel, th.green, 1.5);
+  txt(ctx, '字节偏移输出 (交 MGATHER)', 622, 58, th.greenText, 11.5, 'center', '700');
+  drawMatrix(ctx, 524, 86, 45, 46, 5, 1, 4, (_, c) => (c <= active ? `+${idxs[c] * 4}B` : '·'), {
+    cellStyle: (_, c) => ({ fill: c === active ? th.green : (c < active ? th.greenFill : th.slotFill), stroke: c <= active ? th.green : th.slotBorder, text: c === active ? '#ffffff' : (c < active ? th.greenText : th.muted), size: 11 })
+  });
+  drawStageNote(ctx, `当前换算：索引 ${idxs[active]} × (32 / 8) = +${idxs[active] * 4} Bytes（可直接输入 GM 索引聚集/散射家族）`);
+}
+
+// 5. Pack & Rearrange (5 Ops)
+function vizTpack(ctx, t) {
+  const th = T();
+  const cyc = (t % 3.6) / 3.6;
+  const done = cyc > 0.55;
+  rrect(ctx, 26, 24, 294, 76, 10, th.panel, th.blue, 1.5);
+  txt(ctx, 'src0 (32-bit word · 取低 2B)', 173, 42, th.blueText, 11, 'center', '700');
+  ['..', '..', 'A1', 'A0'].forEach((b, i) => {
+    const keep = i >= 2;
+    rrect(ctx, 44 + i * 66, 56, 58, 32, 6, keep ? th.blueFill : th.slotFill, keep ? th.blue : th.slotBorder, keep ? 1.7 : 1);
+    txt(ctx, b, 73 + i * 66, 72, keep ? th.blueText : th.muted, 11, 'center', '700', true);
+  });
+
+  rrect(ctx, 26, 116, 294, 76, 10, th.panel, th.green, 1.5);
+  txt(ctx, 'src1 (32-bit word · 取低 2B)', 173, 134, th.greenText, 11, 'center', '700');
+  ['..', '..', 'B1', 'B0'].forEach((b, i) => {
+    const keep = i >= 2;
+    rrect(ctx, 44 + i * 66, 148, 58, 32, 6, keep ? th.greenFill : th.slotFill, keep ? th.green : th.slotBorder, keep ? 1.7 : 1);
+    txt(ctx, b, 73 + i * 66, 164, keep ? th.greenText : th.muted, 11, 'center', '700', true);
+  });
+
+  rrect(ctx, 434, 62, 300, 96, 11, th.panel, th.violet, 1.8);
+  txt(ctx, 'dst (打包后 32-bit word)', 584, 84, th.violetText, 11.5, 'center', '700');
+  const out = [{ v: 'B1', f: th.greenFill, c: th.green, tx: th.greenText }, { v: 'B0', f: th.greenFill, c: th.green, tx: th.greenText },
+               { v: 'A1', f: th.blueFill, c: th.blue, tx: th.blueText }, { v: 'A0', f: th.blueFill, c: th.blue, tx: th.blueText }];
+  out.forEach((o, i) => {
+    rrect(ctx, 452 + i * 68, 104, 60, 38, 6, done ? o.f : th.slotFill, done ? o.c : th.slotBorder, 1.6);
+    txt(ctx, done ? o.v : '?', 482 + i * 68, 123, done ? o.tx : th.muted, 11.5, 'center', '700', true);
+  });
+  if (cyc <= 0.6) {
+    drawPacket(ctx, { x: 242, y: 72 }, { x: 375, y: 60 }, { x: 618, y: 123 }, cyc / 0.6, th.blue, 'A1,A0');
+    drawPacket(ctx, { x: 242, y: 164 }, { x: 375, y: 168 }, { x: 482, y: 123 }, cyc / 0.6, th.green, 'B1,B0');
+  }
+  drawStageNote(ctx, 'tpack 无数值转换地拼接两个源 32-bit 字的低位字节；常量控制字静态校验源尾 word 范围');
+}
+
+function vizTunpack(ctx, t) {
+  const th = T();
+  const cyc = (t % 3.6) / 3.6;
+  const done = cyc > 0.55;
+  rrect(ctx, 26, 44, 304, 130, 11, th.panel, th.blue, 1.5);
+  txt(ctx, '源 32-bit word · control=0x0200 (off=0, cnt=2)', 178, 66, th.blueText, 10.6, 'center', '700', true);
+  [{ k: 'B0', v: '0xCD', pick: true }, { k: 'B1', v: '0xAB', pick: true }, { k: 'B2', v: '—', pick: false }, { k: 'B3', v: '—', pick: false }].forEach((b, i) => {
+    rrect(ctx, 44 + i * 68, 92, 60, 58, 7, b.pick ? th.blueFill : th.slotFill, b.pick ? th.blue : th.slotBorder, b.pick ? 1.8 : 1.1);
+    txt(ctx, b.k, 74 + i * 68, 110, th.muted, 10, 'center', '700', true);
+    txt(ctx, b.v, 74 + i * 68, 132, b.pick ? th.blueText : th.muted, 11, 'center', '700', true);
+  });
+
+  rrect(ctx, 430, 44, 304, 130, 11, th.panel, th.green, 1.6);
+  txt(ctx, '目标 ui32 word（右对齐零扩展）', 582, 66, th.greenText, 11.2, 'center', '700');
+  ['0xCD', '0xAB', '0x00', '0x00'].forEach((v, i) => {
+    rrect(ctx, 448 + i * 68, 92, 60, 58, 7, done ? (i < 2 ? th.blueFill : th.greenFill) : th.slotFill, done ? th.green : th.slotBorder, 1.6);
+    txt(ctx, done ? v : '?', 478 + i * 68, 121, done ? th.ink : th.muted, 11, 'center', '700', true);
+  });
+  if (cyc <= 0.58) {
+    drawPacket(ctx, { x: 74, y: 121 }, { x: 270, y: 40 }, { x: 478, y: 121 }, cyc / 0.58, th.blue, '0xCD');
+    drawPacket(ctx, { x: 142, y: 121 }, { x: 340, y: 184 }, { x: 546, y: 121 }, cyc / 0.58, th.green, '0xAB');
+  }
+  drawStageNote(ctx, 'tunpack 按控制字提取连续字节并零扩展至目标字（常量放行合法尾 word，动态保守 4B 对齐）');
+}
+
+function vizTpermute(ctx, t) {
+  const th = T();
+  const cyc = (t % 3.8) / 3.8;
+  const done = cyc > 0.55;
+  const s0 = ['A0', 'A1', 'A2', 'A3'], s1 = ['B0', 'B1', 'B2', 'B3'];
+  const picks = [5, 2, 7, 0];
+  const res = ['B1', 'A2', 'B3', 'A0'];
+
+  rrect(ctx, 24, 24, 300, 168, 11, th.panel, th.panelBorder, 1.4);
+  txt(ctx, '双源字节池（0..3: src0 | 4..7: src1）', 174, 42, th.ink, 11, 'center', '700');
+  s0.forEach((v, i) => {
+    const hi = picks.includes(i);
+    rrect(ctx, 42 + i * 66, 58, 58, 46, 7, hi ? th.blueFill : th.slotFill, hi ? th.blue : th.slotBorder, hi ? 1.7 : 1.1);
+    txt(ctx, `#${i}`, 71 + i * 66, 72, th.muted, 9.5, 'center', '600', true);
+    txt(ctx, v, 71 + i * 66, 90, hi ? th.blueText : th.ink2, 11.5, 'center', '700', true);
+  });
+  s1.forEach((v, i) => {
+    const hi = picks.includes(i + 4);
+    rrect(ctx, 42 + i * 66, 120, 58, 46, 7, hi ? th.violetFill : th.slotFill, hi ? th.violet : th.slotBorder, hi ? 1.7 : 1.1);
+    txt(ctx, `#${i + 4}`, 71 + i * 66, 134, th.muted, 9.5, 'center', '600', true);
+    txt(ctx, v, 71 + i * 66, 152, hi ? th.violetText : th.ink2, 11.5, 'center', '700', true);
+  });
+
+  rrect(ctx, 434, 40, 302, 140, 11, th.panel, th.green, 1.6);
+  txt(ctx, `idx = [${picks.join(', ')}] → 跨源重排输出`, 585, 62, th.greenText, 11.2, 'center', '700', true);
+  res.forEach((v, i) => {
+    const fromS1 = picks[i] >= 4;
+    rrect(ctx, 452 + i * 68, 94, 60, 56, 7, done ? (fromS1 ? th.violetFill : th.blueFill) : th.slotFill, done ? (fromS1 ? th.violet : th.blue) : th.slotBorder, 1.7);
+    txt(ctx, done ? v : `#${picks[i]}`, 482 + i * 68, 122, done ? th.ink : th.muted, 12, 'center', '700', true);
+  });
+  if (cyc <= 0.6) {
+    picks.forEach((pk, i) => {
+      const sx = 71 + (pk % 4) * 66, sy = pk < 4 ? 81 : 143;
+      drawPacket(ctx, { x: sx, y: sy }, { x: 380, y: 60 + i * 32 }, { x: 482 + i * 68, y: 122 }, cyc / 0.6, pk < 4 ? th.blue : th.violet, i === 0 ? 'B1' : '');
+    });
+  }
+  drawStageNote(ctx, 'tpermute 按字节索引跨双源任意重排；非整 CELL 行宽要求双源处于 definedCellTails 状态');
+}
+
+function vizTshuf(ctx, t) {
+  const th = T();
+  const cyc = (t % 3.6) / 3.6;
+  const swap = easeInOut(Math.min(1, Math.max(0, (cyc - 0.15) / 0.5)));
+  rrect(ctx, 36, 26, 250, 168, 11, th.panel, th.blue, 1.5);
+  txt(ctx, '输入 CUBE 行分组 (同列 4 行)', 161, 46, th.blueText, 11.2, 'center', '700');
+  const rows = ['R0: x0', 'R1: x1', 'R2: x2', 'R3: x3'];
+  const perm = [1, 0, 3, 2]; // butterfly swap
+  rows.forEach((s, i) => {
+    rrect(ctx, 64, 62 + i * 31, 194, 25, 6, th.peFills[i], th.peColors[i], 1.4);
+    txt(ctx, s, 161, 74.5 + i * 31, th.ink, 11, 'center', '700', true);
+  });
+
+  // Butterfly lines in center
+  for (let i = 0; i < 4; i++) {
+    const y1 = 74.5 + i * 31, y2 = 74.5 + perm[i] * 31;
+    drawPacket(ctx, { x: 286, y: y1 }, { x: 380, y: (y1 + y2) / 2 }, { x: 474, y: y2 }, swap, th.peColors[i], '');
+  }
+
+  rrect(ctx, 474, 26, 250, 168, 11, th.panel, th.green, 1.5);
+  txt(ctx, '蝶形洗牌输出 (R0⇄R1, R2⇄R3)', 599, 46, th.greenText, 11.2, 'center', '700');
+  perm.forEach((srcIdx, dstIdx) => {
+    const done = swap > 0.85;
+    rrect(ctx, 502, 62 + dstIdx * 31, 194, 25, 6, done ? th.peFills[srcIdx] : th.slotFill, done ? th.peColors[srcIdx] : th.slotBorder, 1.4);
+    txt(ctx, done ? rows[srcIdx] : '...', 599, 74.5 + dstIdx * 31, done ? th.ink : th.muted, 11, 'center', '700', true);
+  });
+  drawStageNote(ctx, 'tshuf 按控制 tile 与控制字在同一列的行分组内执行移位、蝶形交换或直接选行');
+}
+
+function vizTgpr2t(ctx, t) {
+  const th = T();
+  const cyc = (t % 3.6) / 3.6;
+  const done = cyc > 0.55;
+  rrect(ctx, 26, 24, 244, 172, 11, th.panel, th.amber, 1.5);
+  txt(ctx, '4 个 64-bit 标量 GPR 控制字', 148, 44, th.amberText, 11.2, 'center', '700');
+  ['GPR0: 0x0102…', 'GPR1: 0x1020…', 'GPR2: 0xAA55…', 'GPR3: 0xFF00…'].forEach((g, i) => {
+    rrect(ctx, 42, 60 + i * 32, 212, 26, 6, th.amberFill, th.amber, 1.3);
+    txt(ctx, g, 148, 73 + i * 32, th.amberText, 10.5, 'center', '700', true);
+    if (cyc <= 0.6) drawPacket(ctx, { x: 254, y: 73 + i * 32 }, { x: 334, y: 73 + i * 32 }, { x: 394, y: 73 + i * 32 }, cyc / 0.6, th.peColors[i], '');
+  });
+
+  rrect(ctx, 394, 24, 340, 172, 11, th.panel, th.green, 1.6);
+  txt(ctx, 'Local CUBE CELL (逐行 ui8 位平面展开)', 564, 44, th.greenText, 11.2, 'center', '700');
+  const mat = [['01', '02', '04', '08', '10', '20'], ['10', '20', '30', '40', '50', '60'], ['AA', '55', 'AA', '55', 'AA', '55'], ['FF', '00', 'FF', '00', 'FF', '00']];
+  drawMatrix(ctx, 412, 60, 46, 26, 6, 4, 6, (r, c) => (done ? mat[r][c] : '·'), {
+    cellStyle: (r) => ({ fill: done ? th.peFills[r] : th.slotFill, stroke: done ? th.peColors[r] : th.slotBorder, text: done ? th.ink : th.muted, size: 10 })
+  });
+  drawStageNote(ctx, 'tgpr2t 将 4 个 64 位标量 GPR 载体展开成 Local CUBE ui8 CELL，常用于物化紧凑控制表/掩码');
+}
+
+// 6. Matrix & GEMV (12 Ops!)
+function vizMatrixOp(ctx, t, name) {
+  const th = T();
+  const isGemv = name.startsWith('tgemv');
+  const hasMx = name.includes('.mx');
+  const hasAcc = name.includes('.acc');
+  const hasBias = name.includes('.bias');
+
+  const rowsA = isGemv ? 1 : 3;
+  const colsA = 3, colsB = 3;
+  const total = rowsA * colsB;
+  const step = Math.floor(t * 2.2) % total;
+  const ar = Math.floor(step / colsB), bc = step % colsB;
+
+  // Left: A (+ optional Sa)
+  rrect(ctx, 18, 22, 162, 168, 10, th.panel, th.blue, 1.5);
+  txt(ctx, isGemv ? 'vec A (1×K)' : 'A (M×K · Left)', 99, 40, th.blueText, 11, 'center', '700');
+  drawMatrix(ctx, 36, isGemv ? 88 : 56, 36, 28, 6, rowsA, colsA, (r, c) => `a${r}${c}`, {
+    cellStyle: (r) => ({ fill: r === ar ? th.blue : th.blueFill, stroke: th.blue, text: r === ar ? '#ffffff' : th.blueText, size: 9.8 })
+  });
+  if (hasMx) {
+    rrect(ctx, 36, 158, 126, 22, 6, th.tealFill, th.teal, 1.3);
+    txt(ctx, '× Sa (f8E8M0)', 99, 169, th.tealText, 9.8, 'center', '700', true);
+  }
+
+  txt(ctx, '×', 194, 108, th.ink, 18, 'center', '800');
+
+  // Middle-left: B (+ optional Sb)
+  rrect(ctx, 208, 22, 162, 168, 10, th.panel, th.violet, 1.5);
+  txt(ctx, 'B (K×N · Right)', 289, 40, th.violetText, 11, 'center', '700');
+  drawMatrix(ctx, 226, 56, 36, 28, 6, 3, colsB, (r, c) => `b${r}${c}`, {
+    cellStyle: (_, c) => ({ fill: c === bc ? th.violet : th.violetFill, stroke: th.violet, text: c === bc ? '#ffffff' : th.violetText, size: 9.8 })
+  });
+  if (hasMx) {
+    rrect(ctx, 226, 158, 126, 22, 6, th.tealFill, th.teal, 1.3);
+    txt(ctx, '× Sb (f8E8M0)', 289, 169, th.tealText, 9.8, 'center', '700', true);
+  }
+
+  // Center-right: Modifier box (ACC / BIAS / FIXP)
+  rrect(ctx, 396, 32, 140, 148, 10, th.panel2, hasAcc ? th.amber : (hasBias ? th.teal : th.violet), 1.6);
+  txt(ctx, isGemv ? 'CUBE GEMV' : 'CUBE MMA', 466, 54, th.violetText, 11.5, 'center', '800', true);
+  let eq = isGemv ? 'Σ(a·b)' : 'Σ(A·B)';
+  if (hasMx) eq = 'MX·' + eq;
+  if (hasAcc) {
+    rrect(ctx, 410, 72, 112, 34, 7, th.amberFill, th.amber, 1.4);
+    txt(ctx, '+ C_acc (×2⁻ᵉ)', 466, 89, th.amberText, 10.2, 'center', '700', true);
+  } else if (hasBias) {
+    rrect(ctx, 410, 72, 112, 34, 7, th.tealFill, th.teal, 1.4);
+    txt(ctx, '+ Bias[1×N]', 466, 89, th.tealText, 10.2, 'center', '700', true);
+  } else {
+    rrect(ctx, 410, 72, 112, 34, 7, th.violetFill, th.violet, 1.3);
+    txt(ctx, eq, 466, 89, th.violetText, 10.8, 'center', '700', true);
+  }
+  rrect(ctx, 410, 120, 112, 42, 7, th.panel, th.panelBorder, 1.1);
+  txt(ctx, hasMx && hasBias ? '禁 cscale/acc_hint' : 'Fixp 可选融合', 466, 134, hasMx && hasBias ? th.roseText : th.muted, 9.5, 'center', '700');
+  txt(ctx, 'Quant / ReLU / Max', 466, 151, th.ink2, 9.2, 'center', '600', true);
+
+  // Packets
+  const p = (t * 2.2) % 1;
+  drawPacket(ctx, { x: 370, y: 104 }, { x: 384, y: 104 }, { x: 396, y: 104 }, p, th.violet, '');
+  drawPacket(ctx, { x: 536, y: 104 }, { x: 550, y: 104 }, { x: 564, y: 104 }, p, th.green, '');
+
+  // Right: Output D
+  rrect(ctx, 564, 22, 178, 168, 10, th.panel, th.green, 1.6);
+  txt(ctx, isGemv ? '输出向量 y (1×N)' : '输出矩阵 D (M×N)', 653, 40, th.greenText, 11, 'center', '700');
+  drawMatrix(ctx, 586, isGemv ? 88 : 56, 40, 28, 6, rowsA, colsB, (r, c) => (r === ar && c === bc ? '★' : `d${r}${c}`), {
+    cellStyle: (r, c) => {
+      const cur = r === ar && c === bc;
+      return { fill: cur ? th.green : th.greenFill, stroke: th.green, text: cur ? '#ffffff' : th.greenText, size: 10.5 };
+    }
+  });
+  if (hasBias) txt(ctx, '偏置按列广播加到每行', 653, 169, th.tealText, 9.6, 'center', '700');
+  else if (hasAcc) txt(ctx, '在已有累加器上继续累加', 653, 169, th.amberText, 9.6, 'center', '700');
+  else txt(ctx, '要求完整 TileBuf', 653, 169, th.muted, 9.6, 'center', '600');
+
+  const formula = `${hasAcc ? 'C + ' : ''}${hasMx ? '(A·Sa)×(B·Sb)' : (isGemv ? 'vec×B' : 'A×B')}${hasBias ? ' + Bias' : ''} → D`;
+  drawStageNote(ctx, `pto.linx.${name}：${formula}（当前计算输出槽位 [${ar},${bc}]，共用 14 槽位 MatrixOperands 解码）`);
+}
+
+// 7. Shared ND & Conv (3 Ops)
+function vizCubeSharedNd(ctx, t, toShared) {
+  const th = T();
+  const cyc = (t % 3.8) / 3.8;
+  const done = cyc > 0.52;
+  rrect(ctx, 24, 28, 226, 162, 11, th.panel, toShared ? th.blue : th.amber, 1.5);
+  txt(ctx, toShared ? 'Local CUBE (m16 / m32)' : 'Published Shared ND (RowMajor)', 137, 48, toShared ? th.blueText : th.amberText, 10.8, 'center', '700');
+  drawMatrix(ctx, 44, 68, 56, 42, 8, 2, 3, (r, c) => (toShared ? `C${r}${c}` : `ND${r}${c}`), {
+    cellStyle: () => ({ fill: toShared ? th.blueFill : th.amberFill, stroke: toShared ? th.blue : th.amber, text: toShared ? th.blueText : th.amberText })
+  });
+
+  rrect(ctx, 296, 62, 168, 92, 10, th.violetFill, th.violet, 1.7);
+  txt(ctx, toShared ? 'CUBE → ND' : 'ND → CUBE', 380, 90, th.violetText, 12.5, 'center', '800', true);
+  txt(ctx, toShared ? '支持 writer_core4 组装' : '支持 tile_read 分片', 380, 118, th.ink2, 10.2, 'center', '600');
+  txt(ctx, 'pe_mask = 15', 380, 138, th.violetText, 10, 'center', '700', true);
+  if (cyc <= 0.6) drawPacket(ctx, { x: 250, y: 108 }, { x: 380, y: 38 }, { x: 510, y: 108 }, cyc / 0.6, th.violet, 'layout');
+
+  rrect(ctx, 510, 28, 226, 162, 11, th.panel, th.green, 1.6);
+  txt(ctx, toShared ? 'Shared RowMajor ND ✓' : 'Local CUBE (可接 tmatmul)', 623, 48, th.greenText, 10.8, 'center', '700');
+  drawMatrix(ctx, 530, 68, 56, 42, 8, 2, 3, (r, c) => (done ? (toShared ? `ND${r}${c}` : `C${r}${c}`) : '·'), {
+    cellStyle: () => ({ fill: done ? th.greenFill : th.slotFill, stroke: done ? th.green : th.slotBorder, text: done ? th.greenText : th.muted })
+  });
+  drawStageNote(ctx, toShared
+    ? 'tmov.cube_to_shared_nd 将 Local CUBE 按逻辑坐标转为 Shared 行主序（整块发布或 4-PE 组装）'
+    : 'tmov.shared_nd_to_cube 将 Published Shared 行主序或其分片读回 Local CUBE 衔接矩阵乘');
+}
+
+function vizTimg2col(ctx, t) {
+  const th = T();
+  const winIdx = Math.floor(t * 1.1) % 4;
+  const wr = Math.floor(winIdx / 2), wc = winIdx % 2;
+  const img = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]];
+  const patches = [[1, 2, 5, 6], [2, 3, 6, 7], [5, 6, 9, 10], [6, 7, 10, 11]];
+  const lp = (t * 1.1) % 1;
+
+  rrect(ctx, 24, 20, 232, 182, 11, th.panel, th.blue, 1.5);
+  txt(ctx, 'GM 图像特征图 (4×4 · 2×2 滑窗)', 140, 38, th.blueText, 10.8, 'center', '700');
+  drawMatrix(ctx, 50, 52, 40, 30, 6, 4, 4, img, {
+    cellStyle: (r, c) => {
+      const inW = r >= wr && r < wr + 2 && c >= wc && c < wc + 2;
+      return { fill: inW ? th.amberFill : th.slotFill, stroke: inW ? th.amber : th.slotBorder, text: inW ? th.amberText : th.ink2, lw: inW ? 2 : 1.1 };
+    }
+  });
+  // Highlight window border
+  rrect(ctx, 47 + wc * 46, 49 + wr * 36, 92, 72, 8, null, th.amber, 2.4);
+
+  // Center arrow
+  rrect(ctx, 290, 76, 124, 62, 10, th.violetFill, th.violet, 1.6);
+  txt(ctx, 'TIMG2COL', 352, 98, th.violetText, 11.5, 'center', '800', true);
+  txt(ctx, `窗口 #${winIdx} 展平`, 352, 120, th.ink, 10.5, 'center', '700');
+  drawPacket(ctx, { x: 256, y: 108 }, { x: 352, y: 50 }, { x: 452, y: 72 + winIdx * 32 }, lp, th.amber, `W${winIdx}`);
+
+  rrect(ctx, 452, 20, 284, 182, 11, th.panel, th.green, 1.5);
+  txt(ctx, '展开矩阵 (行=输出位置 · 列=核×通道)', 594, 38, th.greenText, 10.6, 'center', '700');
+  drawMatrix(ctx, 478, 54, 54, 28, 6, 4, 4, (r, c) => (r < winIdx || (r === winIdx && lp > 0.45) ? patches[r][c] : '·'), {
+    cellStyle: (r) => {
+      const cur = r === winIdx, done = r < winIdx || (cur && lp > 0.45);
+      return { fill: cur ? th.greenFill : (done ? th.blueFill : th.slotFill), stroke: cur ? th.green : (done ? th.blue : th.slotBorder), text: cur ? th.greenText : (done ? th.blueText : th.muted) };
+    }
+  });
+  drawStageNote(ctx, `当前卷积窗口 #${winIdx} (${wr},${wc}) 取样 [${patches[winIdx].join(', ')}] 写入矩阵第 ${winIdx} 行，可直接接 TMATMUL`);
+}
+
+// 8. GM Indexed Byte Range (1 Op)
+function vizIndexedRange(ctx, t) {
+  const th = T();
+  const cyc = (t % 3.6) / 3.6;
+  const slots = ['+0B', '+4B', '+8B', '+12B', '+16B'];
+  rrect(ctx, 30, 26, 700, 166, 11, th.panel, th.panelBorder, 1.4);
+  txt(ctx, '闭区间 [min=0, max=8]：两端均包含，约束访存起始字节偏移', 380, 48, th.ink, 12, 'center', '700');
+
+  // Guard bracket around +0B .. +8B
+  rrect(ctx, 56, 72, 396, 86, 10, th.greenFill, th.green, 2.2);
+  txt(ctx, '合法起始字节闭区间 [0, 8] ✓', 254, 88, th.greenText, 10.8, 'center', '700', true);
+
+  slots.forEach((s, i) => {
+    const ok = i <= 2;
+    rrect(ctx, 72 + i * 126, 104, 108, 42, 7, ok ? th.panel : th.roseFill, ok ? th.green : th.rose, 1.5);
+    txt(ctx, `${s} ${ok ? '✓' : '✗'}`, 126 + i * 126, 125, ok ? th.greenText : th.roseText, 11.5, 'center', '700', true);
+  });
+
+  // Probe packets
+  const p = cyc < 0.5 ? cyc * 2 : 2 - cyc * 2;
+  drawPacket(ctx, { x: 126, y: 186 }, { x: 126, y: 164 }, { x: 126, y: 146 }, cyc, th.green, '+0B OK');
+  drawPacket(ctx, { x: 378, y: 186 }, { x: 378, y: 164 }, { x: 378, y: 146 }, cyc, th.green, '+8B OK');
+  drawPacket(ctx, { x: 504, y: 186 }, { x: 504, y: 168 }, { x: 504, y: 152 }, Math.min(0.85, p), th.rose, '越界拦截');
+  drawStageNote(ctx, 'indexed_byte_range 构造闭区间 [min, max]，多个 MGATHER / MSCATTER 原子操作可复用同一描述符');
+}
+
+// 9 & 10. GM Indexed Gather (12 Ops) & Scatter (11 Ops)
+function vizMgatherSimple(ctx, t, masked) {
+  const th = T();
+  const cyc = (t % 3.8) / 3.8;
+  const done = cyc > 0.58;
+  const gm = [{ off: '+0B', v: 90 }, { off: '+4B', v: 42 }, { off: '+8B', v: 77 }, { off: '+12B', v: 15 }];
+  const lanes = [
+    { off: '+12B', gmIdx: 3, m: 1, out: '15' },
+    { off: '+0B', gmIdx: 0, m: masked ? 0 : 1, out: masked ? 'pad=0' : '90' },
+    { off: '+8B', gmIdx: 2, m: 1, out: '77' }
+  ];
+
+  rrect(ctx, 24, 24, 210, 172, 11, th.panel, th.blue, 1.5);
+  txt(ctx, 'GM 离散字节槽位', 129, 44, th.blueText, 11.5, 'center', '700');
+  gm.forEach((g, i) => {
+    const hit = lanes.some(l => l.m && l.gmIdx === i);
+    rrect(ctx, 42, 60 + i * 32, 174, 26, 6, hit ? th.blueFill : th.slotFill, hit ? th.blue : th.slotBorder, hit ? 1.6 : 1);
+    txt(ctx, `${g.off} : ${g.v}`, 129, 73 + i * 32, hit ? th.blueText : th.muted, 11, 'center', '700', true);
+  });
+
+  // Middle idx + mask
+  rrect(ctx, 276, 36, 176, 148, 11, th.panel2, th.amber, 1.4);
+  txt(ctx, masked ? '%idx + %mask 查表' : '%idx 字节偏移', 364, 56, th.amberText, 11.2, 'center', '700');
+  lanes.forEach((l, i) => {
+    rrect(ctx, 292, 74 + i * 34, 144, 27, 6, l.m ? th.amberFill : th.roseFill, l.m ? th.amber : th.rose, 1.3);
+    txt(ctx, masked ? `L${i}: ${l.off} (m=${l.m})` : `L${i}: ${l.off}`, 364, 87.5 + i * 34, l.m ? th.amberText : th.roseText, 10.5, 'center', '700', true);
+  });
+
+  // Right Local dst
+  rrect(ctx, 496, 36, 240, 148, 11, th.panel, th.green, 1.5);
+  txt(ctx, 'Local dst (连续写入)', 616, 56, th.greenText, 11.5, 'center', '700');
+  lanes.forEach((l, i) => {
+    const isPad = !l.m;
+    rrect(ctx, 520, 74 + i * 34, 192, 27, 6, done ? (isPad ? th.roseFill : th.greenFill) : th.slotFill, done ? (isPad ? th.rose : th.green) : th.slotBorder, 1.5);
+    txt(ctx, `dst[${i}] = ${done ? l.out : '·'}`, 616, 87.5 + i * 34, done ? (isPad ? th.roseText : th.greenText) : th.muted, 11, 'center', '700', true);
+    if (l.m && cyc <= 0.62) {
+      drawPacket(ctx, { x: 216, y: 73 + l.gmIdx * 32 }, { x: 364, y: 34 + i * 24 }, { x: 520, y: 87.5 + i * 34 }, cyc / 0.62, th.blue, gm[l.gmIdx].v);
+    }
+  });
+  drawStageNote(ctx, masked
+    ? 'mgather.mask 仅访问 mask=1 的 GM 地址，禁用通道（L1）不触发访存并填入 pad 值'
+    : 'mgather 按每个通道提供的字节偏移从 GM 离散位置提取元素，连续写入 Local dst');
+}
+
+function vizMgatherCasExch(ctx, t, isCas) {
+  const th = T();
+  const cyc = (t % 4.4) / 4.4;
+  const h0 = cyc > 0.34, h1 = cyc > 0.64;
+
+  // Left: 2 Lanes
+  rrect(ctx, 22, 26, 246, 168, 11, th.panel, th.violet, 1.5);
+  txt(ctx, isCas ? 'CAS 请求：(cmp, swap) → +8B' : 'EXCH 请求：new → +8B', 145, 46, th.violetText, 11, 'center', '700');
+  rrect(ctx, 38, 66, 214, 48, 8, th.blueFill, th.blue, 1.5);
+  txt(ctx, isCas ? 'L0: cmp=10, swap=25' : 'L0: new=42 → +8B', 145, 82, th.blueText, 10.8, 'center', '700', true);
+  txt(ctx, h0 ? (isCas ? '✓ 10==10 替换成功 · old=10' : '✓ 交换成功 · old=10') : '等待原子执行...', 145, 102, th.greenText, 10, 'center', '700');
+
+  rrect(ctx, 38, 128, 214, 48, 8, th.amberFill, th.amber, 1.5);
+  txt(ctx, isCas ? 'L1: cmp=10, swap=99' : 'L1: new=77 → +8B', 145, 144, th.amberText, 10.8, 'center', '700', true);
+  txt(ctx, h1 ? (isCas ? '✗ 25≠10 放弃替换 · old=25' : '✓ 交换成功 · old=42') : '等待串行排队...', 145, 164, isCas ? th.roseText : th.greenText, 10, 'center', '700');
+
+  // Right: GM slot + old tile
+  rrect(ctx, 456, 26, 280, 82, 11, th.panel, th.green, 1.6);
+  txt(ctx, 'GM 目标槽位 (+8B)', 596, 46, th.greenText, 11.2, 'center', '700');
+  const gmTxt = isCas ? (h0 ? '10 → 25 (L1 未改)' : '10') : (h1 ? '10 → 42 → 77' : (h0 ? '10 → 42' : '10'));
+  rrect(ctx, 482, 62, 228, 34, 7, h0 ? th.greenFill : th.slotFill, th.green, 1.6);
+  txt(ctx, gmTxt, 596, 79, th.greenText, 12, 'center', '800', true);
+
+  rrect(ctx, 456, 122, 280, 72, 11, th.amberFill, th.amber, 1.6);
+  txt(ctx, '回传 Local old tile', 596, 144, th.amberText, 11.2, 'center', '700');
+  const oldTxt = isCas
+    ? `[ ${h0 ? '10' : '?'},  ${h1 ? '25' : '?'} ]`
+    : `[ ${h0 ? '10' : '?'},  ${h1 ? '42' : '?'} ]`;
+  txt(ctx, oldTxt, 596, 172, th.ink, 13, 'center', '800', true);
+
+  if (cyc < 0.36) drawPacket(ctx, { x: 268, y: 90 }, { x: 362, y: 54 }, { x: 456, y: 68 }, cyc / 0.36, th.blue, isCas ? 'cmp=10' : '42');
+  if (cyc > 0.36 && cyc < 0.66) drawPacket(ctx, { x: 268, y: 152 }, { x: 356, y: 96 }, { x: 456, y: 68 }, (cyc - 0.36) / 0.30, th.amber, isCas ? 'cmp=10' : '77');
+  if (cyc > 0.50 && cyc < 0.90) drawPacket(ctx, { x: 456, y: 94 }, { x: 386, y: 158 }, { x: 456, y: 164 }, (cyc - 0.50) / 0.40, th.amber, 'old');
+
+  drawStageNote(ctx, isCas
+    ? 'mgather.cas 仅在 GM 当前值等于 cmp 时提交 swap，无论成功与否均回传更新前的旧值'
+    : 'mgather.exch 无条件将新值原子换入 GM 槽位，并同步将先前旧值带回 Local old tile');
+}
+
+function vizIndexedAtomic(ctx, t, opKey, returnsOld) {
+  const th = T();
+  const sp = ATOMIC_SPEC[opKey];
+  const cyc = (t % 4.2) / 4.2;
+  const h0 = cyc > 0.34, h1 = cyc > 0.62;
+
+  rrect(ctx, 22, 26, 232, 168, 11, th.panel, th.blue, 1.5);
+  txt(ctx, `2 个通道命中同址 +8B`, 138, 46, th.blueText, 11.2, 'center', '700');
+  rrect(ctx, 38, 68, 200, 44, 8, th.blueFill, th.blue, 1.5);
+  txt(ctx, `L0: +8B, ${sp.sym} ${sp.v0}`, 138, 90, th.blueText, 11.2, 'center', '700', true);
+  rrect(ctx, 38, 128, 200, 44, 8, th.violetFill, th.violet, 1.5);
+  txt(ctx, `L1: +8B, ${sp.sym} ${sp.v1}`, 138, 150, th.violetText, 11.2, 'center', '700', true);
+
+  // Right GM slot
+  rrect(ctx, 446, 26, 290, 82, 11, th.panel, th.green, 1.6);
+  txt(ctx, `GM +8B · ${sp.label}`, 591, 46, th.greenText, 11, 'center', '700');
+  const gVal = h1 ? `${sp.init} → ${sp.r1} → ${sp.r2}` : (h0 ? `${sp.init} → ${sp.r1}` : String(sp.init));
+  rrect(ctx, 470, 62, 242, 34, 7, h0 ? th.greenFill : th.slotFill, th.green, 1.6);
+  txt(ctx, gVal, 591, 79, th.greenText, 12, 'center', '800', true);
+
+  if (returnsOld) {
+    rrect(ctx, 446, 122, 290, 72, 11, th.amberFill, th.amber, 1.6);
+    txt(ctx, '回传 Local old tile（更新前旧值）', 591, 144, th.amberText, 11, 'center', '700');
+    txt(ctx, `[ ${h0 ? sp.init : '?'},  ${h1 ? sp.r1 : '?'} ]`, 591, 172, th.ink, 12.8, 'center', '800', true);
+  } else {
+    rrect(ctx, 446, 122, 290, 72, 11, th.panel2, th.panelBorder, 1.3);
+    txt(ctx, '无 old 输出（单向原子归约）', 591, 146, th.muted, 11, 'center', '700');
+    txt(ctx, '省去回传带宽 · 适合纯累加/标志合并', 591, 170, th.ink2, 10.4, 'center', '600');
+  }
+
+  if (cyc < 0.36) drawPacket(ctx, { x: 254, y: 90 }, { x: 350, y: 54 }, { x: 446, y: 68 }, cyc / 0.36, th.blue, String(sp.v0));
+  if (cyc > 0.34 && cyc < 0.64) drawPacket(ctx, { x: 254, y: 150 }, { x: 344, y: 96 }, { x: 446, y: 68 }, (cyc - 0.34) / 0.30, th.violet, String(sp.v1));
+  if (returnsOld && cyc > 0.50 && cyc < 0.90) drawPacket(ctx, { x: 446, y: 96 }, { x: 376, y: 158 }, { x: 446, y: 164 }, (cyc - 0.50) / 0.40, th.amber, 'old');
+
+  drawStageNote(ctx, returnsOld
+    ? `mgather.${opKey}：同址串行执行 ${sp.init} → ${sp.r1} → ${sp.r2}，并把每次更新前旧值 [${sp.init}, ${sp.r1}] 带回 Local`
+    : `mscatter.${opKey}：同址串行归约 ${sp.init} → ${sp.r1} → ${sp.r2}，不返回旧值（支持可选闭区间 range）`);
+}
+
+function vizMscatterSimple(ctx, t, masked) {
+  const th = T();
+  const cyc = (t % 3.8) / 3.8;
+  const done = cyc > 0.58;
+  const lanes = [
+    { val: '11', off: '+12B', gmIdx: 3, m: 1 },
+    { val: '22', off: '+0B', gmIdx: 0, m: masked ? 0 : 1 },
+    { val: '33', off: '+8B', gmIdx: 2, m: 1 }
+  ];
+  const gmInit = [90, 42, 77, 15];
+
+  rrect(ctx, 24, 32, 224, 156, 11, th.panel, th.blue, 1.5);
+  txt(ctx, masked ? 'Local %val + %mask' : 'Local %val (待散射)', 136, 52, th.blueText, 11.2, 'center', '700');
+  lanes.forEach((l, i) => {
+    rrect(ctx, 42, 70 + i * 36, 188, 28, 6, l.m ? th.blueFill : th.roseFill, l.m ? th.blue : th.rose, 1.4);
+    txt(ctx, masked ? `L${i}: val=${l.val} → ${l.off} (m=${l.m})` : `L${i}: val=${l.val} → ${l.off}`, 136, 84 + i * 36, l.m ? th.blueText : th.roseText, 10.2, 'center', '700', true);
+  });
+
+  rrect(ctx, 476, 24, 258, 172, 11, th.panel, th.green, 1.5);
+  txt(ctx, 'GM 离散字节槽位', 605, 44, th.greenText, 11.5, 'center', '700');
+  gmInit.forEach((orig, i) => {
+    const src = lanes.find(l => l.m && l.gmIdx === i);
+    const updated = done && src;
+    rrect(ctx, 496, 60 + i * 32, 218, 26, 6, updated ? th.greenFill : th.slotFill, updated ? th.green : th.slotBorder, updated ? 1.7 : 1.1);
+    txt(ctx, `+${i * 4}B : ${updated ? `${orig} → ${src.val}` : orig}`, 605, 73 + i * 32, updated ? th.greenText : th.muted, 11, 'center', '700', true);
+  });
+
+  if (cyc <= 0.62) {
+    lanes.forEach((l, i) => {
+      if (l.m) drawPacket(ctx, { x: 248, y: 84 + i * 36 }, { x: 362, y: 74 + i * 26 }, { x: 496, y: 73 + l.gmIdx * 32 }, cyc / 0.62, th.blue, l.val);
+      else drawPacket(ctx, { x: 248, y: 84 + i * 36 }, { x: 320, y: 120 }, { x: 374, y: 120 }, Math.min(0.85, cyc / 0.62), th.rose, 'm=0');
+    });
+  }
+  drawStageNote(ctx, masked
+    ? 'mscatter.mask 仅写出 mask=1 的通道，禁用通道（L1）保持目标 GM 原值（90）不动'
+    : 'mscatter 按每个通道的字节偏移将 Local 元素散射写入 GM 对应槽位');
+}
+
+function vizMscatterPopc(ctx, t) {
+  const th = T();
+  const cyc = (t % 3.8) / 3.8;
+  const h1 = cyc > 0.32, h2 = cyc > 0.60;
+  const lanes = [
+    { lbl: 'L0: idx = +8B', tgt: 1, col: th.blue, fill: th.blueFill },
+    { lbl: 'L1: idx = +0B', tgt: 0, col: th.green, fill: th.greenFill },
+    { lbl: 'L2: idx = +8B', tgt: 1, col: th.amber, fill: th.amberFill }
+  ];
+  rrect(ctx, 26, 28, 232, 164, 11, th.panel, th.violet, 1.5);
+  txt(ctx, '仅接收 %idx（无 %val 输入）', 142, 48, th.violetText, 11.2, 'center', '700');
+  lanes.forEach((l, i) => {
+    rrect(ctx, 44, 68 + i * 38, 196, 30, 7, l.fill, l.col, 1.5);
+    txt(ctx, `${l.lbl}  (+1)`, 142, 83 + i * 38, th.ink, 10.8, 'center', '700', true);
+  });
+
+  rrect(ctx, 466, 34, 266, 152, 11, th.panel, th.green, 1.6);
+  txt(ctx, 'ui32 直方图计数桶 (GM)', 599, 54, th.greenText, 11.4, 'center', '700');
+  const b0 = h1 ? '0 → 1 (+1)' : '0';
+  const b8 = h2 ? '0 → 1 → 2 (+2)' : (h1 ? '0 → 1' : '0');
+  rrect(ctx, 492, 76, 214, 40, 8, h1 ? th.greenFill : th.slotFill, th.green, 1.5);
+  txt(ctx, `桶 +0B : ${b0}`, 599, 96, th.greenText, 11.5, 'center', '700', true);
+  rrect(ctx, 492, 130, 214, 40, 8, h1 ? th.amberFill : th.slotFill, th.amber, 1.8);
+  txt(ctx, `桶 +8B : ${b8}`, 599, 150, th.amberText, 11.5, 'center', '800', true);
+
+  if (cyc < 0.65) {
+    lanes.forEach((l, i) => {
+      const st = i * 0.14;
+      if (cyc > st && cyc < st + 0.36) {
+        drawPacket(ctx, { x: 258, y: 83 + i * 38 }, { x: 362, y: 83 + i * 28 }, { x: 492, y: l.tgt === 0 ? 96 : 150 }, (cyc - st) / 0.36, l.col, 'hit +1');
+      }
+    });
+  }
+  drawStageNote(ctx, 'mscatter.popc 无需 %val，每条命中索引固定贡献 +1 原子累加至 ui32 GM 桶（直方图统计）');
+}
+
+// 11. Regular 2D Atomic Writeback (8 Ops)
+function vizTstoreAtomic(ctx, t, opKey) {
+  const th = T();
+  const sp = ATOMIC_SPEC[opKey];
+  const cyc = (t % 3.8) / 3.8;
+  const hit = cyc > 0.52;
+  const mask = [1, 0, 1, 1]; // cell (0,1) masked by where(%pred)
+
+  rrect(ctx, 24, 24, 236, 170, 11, th.panel, th.blue, 1.5);
+  txt(ctx, `Local src (2×2) · ${sp.sym}`, 142, 44, th.blueText, 11.2, 'center', '700');
+  drawMatrix(ctx, 56, 66, 82, 44, 8, 2, 2, (r, c) => sp.mSrc[r * 2 + c], {
+    cellStyle: (r, c) => {
+      const m = mask[r * 2 + c];
+      return { fill: m ? th.blueFill : th.roseFill, stroke: m ? th.blue : th.rose, text: m ? th.blueText : th.roseText, size: 12 };
+    }
+  });
+  txt(ctx, '右上角示意 where(%pred)=0 跳过', 142, 174, th.roseText, 10, 'center', '600');
+
+  rrect(ctx, 296, 68, 166, 82, 10, th.violetFill, th.violet, 1.6);
+  txt(ctx, sp.label.split(' ')[0], 379, 94, th.violetText, 12, 'center', '800');
+  txt(ctx, '规则 2D 对位原子归约', 379, 118, th.ink2, 10.4, 'center', '600');
+  txt(ctx, '无旧值返回', 379, 136, th.muted, 9.8, 'center', '600');
+
+  rrect(ctx, 496, 24, 240, 170, 11, th.panel, th.green, 1.6);
+  txt(ctx, 'GM 目标 2D 矩形 (2×2)', 616, 44, th.greenText, 11.2, 'center', '700');
+  drawMatrix(ctx, 520, 66, 92, 44, 8, 2, 2, (r, c) => {
+    const i = r * 2 + c;
+    if (!mask[i]) return `${sp.mGm[i]} (跳过)`;
+    return hit ? `${sp.mGm[i]}→${sp.mRes[i]}` : String(sp.mGm[i]);
+  }, {
+    cellStyle: (r, c) => {
+      const i = r * 2 + c, m = mask[i];
+      return {
+        fill: !m ? th.roseFill : (hit ? th.greenFill : th.slotFill),
+        stroke: !m ? th.rose : (hit ? th.green : th.slotBorder),
+        text: !m ? th.roseText : (hit ? th.greenText : th.ink2),
+        size: 11
+      };
+    }
+  });
+  txt(ctx, 'where 仅限 Local m16/m32 源', 616, 174, th.muted, 10, 'center', '600');
+
+  if (cyc <= 0.56) {
+    drawPacket(ctx, { x: 260, y: 88 }, { x: 378, y: 40 }, { x: 496, y: 88 }, cyc / 0.56, th.blue, sp.sym);
+    drawPacket(ctx, { x: 260, y: 138 }, { x: 378, y: 174 }, { x: 496, y: 138 }, cyc / 0.56, th.green, '');
+  }
+  drawStageNote(ctx, `tstore.atomic_${opKey} 按二维矩形对位原子归约至 GM；Shared 源仅支持无谓词整块写回`);
+}
+
+// ---------------- DISPATCH ALL 85 OPS ----------------
+function drawOpViz(ctx, t) {
+  drawGridBg(ctx, OP_VIZ_W, OP_VIZ_H, 24);
+  const name = opVizCurrent;
+
+  // Family 1: Storage & Transfer
+  if (name === 'alloc_tile') return vizAllocTile(ctx, t);
+  if (name === 'tload') return vizTload(ctx, t, 'normal');
+  if (name === 'tload.cube') return vizTload(ctx, t, 'cube');
+  if (name === 'tload.shared') return vizTloadShared(ctx, t);
+  if (name === 'tstore') return vizTstore(ctx, t, false);
+  if (name === 'tstore.part') return vizTstore(ctx, t, true);
+  if (name === 'tmov') return vizTmov(ctx, t);
+  if (name === 'tprefetch') return vizTprefetchMini(ctx, t);
+  if (name === 'gmov') return vizGmov(ctx, t);
+
+  // Family 2: Baseline Arithmetic & Row Ops
+  if (name === 'tadd') return vizTadd(ctx, t);
+  if (name === 'texp') return vizTexp(ctx, t);
+  if (name === 'trowmax') return vizRowReduce(ctx, t, 'max');
+  if (name === 'trowsum') return vizRowReduce(ctx, t, 'sum');
+  if (name === 'trowexpandsub') return vizRowExpand(ctx, t, 'sub');
+  if (name === 'trowexpanddiv') return vizRowExpand(ctx, t, 'div');
+
+  // Family 3: Reader / Writer / Views
+  if (name === 'reinterpret_tile') return vizReinterpret(ctx, t);
+  if (name === 'tile_reader') return vizReaderOp(ctx, t, false);
+  if (name === 'tile_read') return vizReaderOp(ctx, t, true);
+  if (name === 'writer_core4') return vizWriterCore4(ctx, t);
+  if (name === 'tile_writer' || name.startsWith('writer_')) return vizWriterStage(ctx, t, name);
+
+  // Family 4: Sequence & On-Chip Index
+  if (name === 'tci' || name === 'tci.2d' || name === 'tci.row' || name === 'tci.col' || name === 'ttri') return vizSeqGen(ctx, t, name);
+  if (name === 'tgather') return vizOnChipIdx(ctx, t, false);
+  if (name === 'tscatter') return vizOnChipIdx(ctx, t, true);
+  if (name === 'tlea') return vizTlea(ctx, t);
+
+  // Family 5: Pack & Rearrange
+  if (name === 'tpack') return vizTpack(ctx, t);
+  if (name === 'tunpack') return vizTunpack(ctx, t);
+  if (name === 'tpermute') return vizTpermute(ctx, t);
+  if (name === 'tshuf') return vizTshuf(ctx, t);
+  if (name === 'tgpr2t') return vizTgpr2t(ctx, t);
+
+  // Family 6: Matrix & GEMV (12 Ops)
+  if (name.startsWith('tmatmul') || name.startsWith('tgemv')) return vizMatrixOp(ctx, t, name);
+
+  // Family 7: Shared ND & Conv (3 Ops)
+  if (name === 'tmov.cube_to_shared_nd') return vizCubeSharedNd(ctx, t, true);
+  if (name === 'tmov.shared_nd_to_cube') return vizCubeSharedNd(ctx, t, false);
+  if (name === 'timg2col') return vizTimg2col(ctx, t);
+
+  // Family 8: Indexed Range (1 Op)
+  if (name === 'indexed_byte_range') return vizIndexedRange(ctx, t);
+
+  // Family 9: GM Indexed Gather (12 Ops)
+  if (name === 'mgather') return vizMgatherSimple(ctx, t, false);
+  if (name === 'mgather.mask') return vizMgatherSimple(ctx, t, true);
+  if (name === 'mgather.cas') return vizMgatherCasExch(ctx, t, true);
+  if (name === 'mgather.exch') return vizMgatherCasExch(ctx, t, false);
+  if (name.startsWith('mgather.')) return vizIndexedAtomic(ctx, t, name.slice(8), true);
+
+  // Family 10: GM Indexed Scatter (11 Ops)
+  if (name === 'mscatter') return vizMscatterSimple(ctx, t, false);
+  if (name === 'mscatter.mask') return vizMscatterSimple(ctx, t, true);
+  if (name === 'mscatter.popc') return vizMscatterPopc(ctx, t);
+  if (name.startsWith('mscatter.')) return vizIndexedAtomic(ctx, t, name.slice(9), false);
+
+  // Family 11: Regular 2D Atomic Writeback (8 Ops)
+  if (name.startsWith('tstore.atomic_')) return vizTstoreAtomic(ctx, t, name.slice(14));
+}
+
+function mountOpVizCanvas(opName) {
+  opVizCurrent = opName;
+  const el = document.getElementById('opSimCanvas');
+  if (!el) return;
+  el.width = OP_VIZ_W * DPR;
+  el.height = OP_VIZ_H * DPR;
+  const ctx = el.getContext('2d');
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (opVizEntry) {
+    visObs.unobserve(opVizEntry.el);
+  }
+  opVizEntry = { el, ctx, w: OP_VIZ_W, h: OP_VIZ_H, drawFn: drawOpViz, visible: true, t: 0, paused: false, speed: 1 };
+  canvases['opSimCanvas'] = opVizEntry;
+  visObs.observe(el);
+  ctx.clearRect(0, 0, OP_VIZ_W, OP_VIZ_H);
+  drawOpViz(ctx, 0);
+}
+
 // ================= THEME & MOTION STATE =================
 const rootEl = document.documentElement;
 let isDark = false;
@@ -2440,8 +3939,9 @@ function drawPacket(ctx, p0, p1, p2, progress, color, label) {
   ctx.stroke();
 
   if (label) {
+    const maxW = (ctx.canvas.width / DPR) - 4;
     const tw = Math.max(50, label.length * 7 + 16);
-    const lx = Math.max(tw / 2 + 4, Math.min(896 - tw / 2, head.x));
+    const lx = Math.max(tw / 2 + 4, Math.min(maxW - tw / 2, head.x));
     const ly = Math.max(24, head.y - 23);
     rrect(ctx, lx - tw / 2, ly - 10, tw, 20, 6, th.pillBg, color, 1.3);
     txt(ctx, label, lx, ly, th.pillInk, 10.5, 'center', '700', true);
@@ -3728,6 +5228,24 @@ function renderGuidePage() {
       <p class="op-purpose">${guideInline(o.purpose)}</p>
     </div>
 
+    <div class="op-viz-box">
+      <div class="op-viz-bar">
+        <span class="op-viz-title"><span class="op-viz-dot"></span>动态原理演示 · <code>pto.linx.${escHtml(o.name)}</code></span>
+        <div class="hud-right">
+          <button type="button" class="btn btn-sm" data-opviz-pause>暂停</button>
+          <button type="button" class="btn btn-sm" data-opviz-replay>↺ 重播</button>
+          <div class="seg-group" aria-label="动图倍率">
+            <button type="button" class="seg-btn" data-opviz-spd="0.5" style="padding:2.5px 7px;font-size:11px">0.5×</button>
+            <button type="button" class="seg-btn active" data-opviz-spd="1" style="padding:2.5px 7px;font-size:11px">1×</button>
+            <button type="button" class="seg-btn" data-opviz-spd="2" style="padding:2.5px 7px;font-size:11px">2×</button>
+          </div>
+        </div>
+      </div>
+      <div class="op-viz-stage">
+        <canvas id="opSimCanvas" class="sim" width="760" height="248"></canvas>
+      </div>
+    </div>
+
     <div class="op-spec-grid">
       <div class="op-spec-sec">
         <h4>输入、输出与参数</h4>
@@ -3788,6 +5306,9 @@ function renderGuidePage() {
       <a href="${escHtml(example.url)}#L${line}" target="_blank" rel="noopener">原始 lit 用例 · ${escHtml(example.file)}:${line} ↗</a>
     </div>
   `;
+
+  // Mount dedicated live animation for this Op
+  mountOpVizCanvas(o.name);
 
   // Auto-scroll highlighted line into view inside source viewer when showing .pto
   if (currentSrcTab === 'ir' && srcHl >= 0) {
@@ -3911,6 +5432,22 @@ guidePanel.addEventListener('change', e => {
 guidePanel.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.hasAttribute('data-opviz-pause')) {
+    if (opVizEntry) {
+      opVizEntry.paused = !opVizEntry.paused;
+      b.textContent = opVizEntry.paused ? '继续' : '暂停';
+    }
+    return;
+  }
+  if (b.hasAttribute('data-opviz-replay')) {
+    if (opVizEntry) opVizEntry.t = 0;
+    return;
+  }
+  if (b.dataset.opvizSpd) {
+    if (opVizEntry) opVizEntry.speed = +b.dataset.opvizSpd;
+    guidePanel.querySelectorAll('[data-opviz-spd]').forEach(x => x.classList.toggle('active', x === b));
+    return;
+  }
   if (b.hasAttribute('data-reset')) {
     guidePr = 'all'; guideSearch.value = ''; guideFamily.value = '';
     applyGuideFilter(); guideSearch.focus(); return;
