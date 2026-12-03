@@ -1501,7 +1501,7 @@ input[type="range"] {
       </div>
       <div>
         <div class="brand-title">Linx Tile IR 指南</div>
-        <div class="brand-sub">PTOAS · 5-PR · 85 Ops</div>
+        <div class="brand-sub">PTOAS · 85 Ops · 交互手册</div>
       </div>
     </div>
 
@@ -1514,7 +1514,7 @@ input[type="range"] {
     <div class="nav-section-lbl">目录大纲</div>
     <ul class="nav-list">
       <li><a class="nav-link active" href="#sec1"><span class="nav-num">01</span>硬件架构与动态数据流</a></li>
-      <li><a class="nav-link" href="#sec2"><span class="nav-num">02</span>编译管线、三层边界与 5-PR</a></li>
+      <li><a class="nav-link" href="#sec2"><span class="nav-num">02</span>编译管线、三层边界与模块架构</a></li>
       <li><a class="nav-link" href="#sec3"><span class="nav-num">03</span>FP4/MXFP4 编码与类型体系</a></li>
       <li><a class="nav-link" href="#sec4"><span class="nav-num">04</span>Reader/Writer 与 Core4 组装</a></li>
       <li><a class="nav-link" href="#sec5"><span class="nav-num">05</span>预取雷达、原子碰撞与尾字节</a></li>
@@ -1535,9 +1535,9 @@ input[type="range"] {
         </button>
       </div>
       <div class="sidebar-meta">
-        <strong>验证基线 <span class="meta-mono">2026-12-02</span></strong>
-        PTOAS 5-PR 栈 · <code>pto-isa!2202</code><br/>
-        <span class="meta-mono">57 lit · 15 CPU-SIM · 10 gfrun</span>
+        <strong>Linx Tile IR 手册 <span class="meta-mono">PTO-C</span></strong>
+        <code>pto.linx</code> 独立 Dialect 规范<br/>
+        <span class="meta-mono">85 Ops · 11 大类 · 全动图演示</span>
       </div>
     </div>
   </aside>
@@ -1560,19 +1560,19 @@ input[type="range"] {
       <div class="kpi-strip">
         <div class="kpi-cell">
           <div class="kpi-val">85 Ops</div>
-          <div class="kpi-label">master 基线 10 + 5 PR 净新增 75</div>
+          <div class="kpi-label">覆盖 11 大类算子，均附实时动图与用例</div>
         </div>
         <div class="kpi-cell">
-          <div class="kpi-val">5 PRs</div>
-          <div class="kpi-label">!529 / !567 / !568 / !569 / !570</div>
+          <div class="kpi-val">10 Types</div>
+          <div class="kpi-label">Tile / GM / Weight / Reader-Writer / Range</div>
         </div>
         <div class="kpi-cell">
           <div class="kpi-val">64 / 256 KiB</div>
           <div class="kpi-label">Local / Shared 类型静态容量上限</div>
         </div>
         <div class="kpi-cell">
-          <div class="kpi-val">57 · 15 · 10</div>
-          <div class="kpi-label">集成实跑 lit / CPU-SIM / gfrun</div>
+          <div class="kpi-val">L0 → L5</div>
+          <div class="kpi-label">六级编译门禁与 O(N) 静态角色推理</div>
         </div>
       </div>
     </header>
@@ -1625,7 +1625,7 @@ input[type="range"] {
               <tr>
                 <th style="width:18%">设计维度</th>
                 <th style="width:34%">Ascend（A2 / A3 / A5）</th>
-                <th style="width:48%" class="col-highlight">Linx 独立编译链（本 5-PR 栈）</th>
+                <th style="width:48%" class="col-highlight">Linx 独立编译链（<code>pto.linx</code>）</th>
               </tr>
             </thead>
             <tbody>
@@ -1669,7 +1669,7 @@ input[type="range"] {
     <section class="chapter" id="sec2">
       <div class="chapter-head">
         <span class="chapter-idx">02</span>
-        <h2>编译管线、三层验证边界与 5-PR 模块拆分</h2>
+        <h2>编译管线、三层能力边界与功能模块分层</h2>
       </div>
       <p class="chapter-intro">
         输入 <code>.pto</code> 文本后，编译器按 <strong>L0 → L5</strong> 逐层把关，并严格区分<strong>“IR 往返”</strong>、<strong>“CPU-SIM”</strong>与<strong>“设备 / <code>gfrun</code>”</strong>三层能力边界。
@@ -1699,50 +1699,50 @@ input[type="range"] {
 
       <div class="card">
         <div class="card-head">
-          <h3>5-PR 依赖拓扑与提交速查</h3>
+          <h3>Linx Dialect 六大能力分层与模块依赖</h3>
         </div>
-        <p class="card-sub">按实际依赖关系分为 4 阶段（<code>!567 ∥ !568</code> 与 <code>!569 ∥ !570</code> 两组并行）。点击任意节点查看提交详情并高亮其上游依赖。</p>
+        <p class="card-sub">整个 <code>pto.linx</code> 算子体系按架构分层组织为 4 个依赖阶段。点击任意模块查看核心能力并高亮其上游依赖。</p>
         <div class="pr-dag" id="prDag">
           <div class="pr-col">
-            <div class="pr-col-lbl">Stage 0 · 基线 →</div>
+            <div class="pr-col-lbl">Layer 0 · 核心基础 →</div>
             <button type="button" class="pr-node" data-pr="master">
-              <div class="pr-node-top"><span class="pr-node-id">master</span><span class="pr-node-delta">10 Ops</span></div>
-              <div class="pr-node-title">Linx 基础骨架</div>
-              <div class="pr-node-sha">0ae9b001b</div>
+              <div class="pr-node-top"><span class="pr-node-id">基础算子</span><span class="pr-node-delta">10 Ops</span></div>
+              <div class="pr-node-title">存储、搬运与行规约</div>
+              <div class="pr-node-sha">alloc / tload / tadd / tmatmul</div>
             </button>
           </div>
           <div class="pr-col">
-            <div class="pr-col-lbl">Stage 1 · 底座 →</div>
+            <div class="pr-col-lbl">Layer 1 · 语言底座 →</div>
             <button type="button" class="pr-node active" data-pr="529">
-              <div class="pr-node-top"><span class="pr-node-id">!529</span><span class="pr-node-delta">+25 Ops</span></div>
-              <div class="pr-node-title">类型 / Reader-Writer / 角色推理</div>
-              <div class="pr-node-sha">2fe66e355 · ← master</div>
+              <div class="pr-node-top"><span class="pr-node-id">类型与视图</span><span class="pr-node-delta">25 Ops</span></div>
+              <div class="pr-node-title">Reader/Writer、序列与重排</div>
+              <div class="pr-node-sha">12 低精度类型 · 角色推理</div>
             </button>
           </div>
           <div class="pr-col">
-            <div class="pr-col-lbl">Stage 2 · 并行扩展 →</div>
+            <div class="pr-col-lbl">Layer 2 · 访存与协作 →</div>
             <button type="button" class="pr-node" data-pr="567">
-              <div class="pr-node-top"><span class="pr-node-id">!567</span><span class="pr-node-delta">+11 Ops</span></div>
-              <div class="pr-node-title">Shared 协作 / 权重 / 规则原子</div>
-              <div class="pr-node-sha">8a41ffb19 · ← !529</div>
+              <div class="pr-node-top"><span class="pr-node-id">Shared / 原子</span><span class="pr-node-delta">11 Ops</span></div>
+              <div class="pr-node-title">Core4 协作、权重与规则原子</div>
+              <div class="pr-node-sha">weight_view / gmov / atomic</div>
             </button>
             <button type="button" class="pr-node" data-pr="568">
-              <div class="pr-node-top"><span class="pr-node-id">!568</span><span class="pr-node-delta">+24 Ops</span></div>
-              <div class="pr-node-title">闭区间索引 GM 聚集 / 散射</div>
-              <div class="pr-node-sha">bc4bbe6f9 · ← !529</div>
+              <div class="pr-node-top"><span class="pr-node-id">索引 GM</span><span class="pr-node-delta">24 Ops</span></div>
+              <div class="pr-node-title">闭区间离散聚集与散射</div>
+              <div class="pr-node-sha">range / mgather* / mscatter*</div>
             </button>
           </div>
           <div class="pr-col">
-            <div class="pr-col-lbl">Stage 3 · 高阶算子</div>
+            <div class="pr-col-lbl">Layer 3 · 高阶算子</div>
             <button type="button" class="pr-node" data-pr="569">
-              <div class="pr-node-top"><span class="pr-node-id">!569</span><span class="pr-node-delta">+11 Ops</span></div>
-              <div class="pr-node-title">矩阵 / GEMV / MX / Fixp</div>
-              <div class="pr-node-sha">4e97a2c43 · ← !567</div>
+              <div class="pr-node-top"><span class="pr-node-id">矩阵 / GEMV</span><span class="pr-node-delta">11 Ops</span></div>
+              <div class="pr-node-title">MX 微块缩放与流式 Fixp</div>
+              <div class="pr-node-sha">tmatmul* / tgemv* / fixp</div>
             </button>
             <button type="button" class="pr-node" data-pr="570">
-              <div class="pr-node-top"><span class="pr-node-id">!570</span><span class="pr-node-delta">+4 Ops</span></div>
-              <div class="pr-node-title">Shared ND 组装 / Im2Col</div>
-              <div class="pr-node-sha">ec86a7941 · ← !567</div>
+              <div class="pr-node-top"><span class="pr-node-id">ND / 卷积</span><span class="pr-node-delta">4 Ops</span></div>
+              <div class="pr-node-title">4-PE Shared ND 与 Im2Col</div>
+              <div class="pr-node-sha">writer_core4 / timg2col</div>
             </button>
           </div>
         </div>
@@ -1805,7 +1805,7 @@ input[type="range"] {
           <table>
             <thead>
               <tr>
-                <th style="width:17%">类型与引入 PR</th>
+                <th style="width:17%">类型与分类</th>
                 <th style="width:27%">文本语法</th>
                 <th style="width:31%">静态校验字段与契约</th>
                 <th style="width:25%">C++ 降级</th>
@@ -1813,49 +1813,49 @@ input[type="range"] {
             </thead>
             <tbody>
               <tr>
-                <td><div class="type-name-cell"><strong>TileBuf</strong> <span class="pill pill-blue">!529</span></div></td>
+                <td><div class="type-name-cell"><strong>TileBuf</strong> <span class="pill pill-blue">片上存储</span></div></td>
                 <td><div class="type-syntax">!pto.linx.tile_buf&lt;loc, RxCxT [, valid=VRxVC] [, blayout=L]&gt;</div></td>
                 <td><code>0 &lt; valid ≤ physical</code>；<strong>Local 类型上限 64 KiB，Shared 上限 256 KiB</strong>；不编码矩阵角色</td>
                 <td><code>pto::Tile&lt;...&gt;</code><br/><code>pto::SharedTile&lt;...&gt;</code></td>
               </tr>
               <tr>
-                <td><div class="type-name-cell"><strong>GMView</strong> <span class="pill pill-blue">!529</span></div></td>
+                <td><div class="type-name-cell"><strong>GMView</strong> <span class="pill pill-blue">二维 GM</span></div></td>
                 <td><div class="type-syntax">!pto.linx.partition_tensor_view&lt;RxCxT&gt;</div></td>
                 <td>与片上容量解耦；<strong>每维须落入正有符号 <code>i32</code></strong>，总字节跨度须落入有符号 <code>i64</code></td>
                 <td>ABI 展开 <code>(T* ptr, int32_t stride)</code></td>
               </tr>
               <tr>
-                <td><div class="type-name-cell"><strong>WeightView</strong> <span class="pill pill-green">!567</span></div></td>
+                <td><div class="type-name-cell"><strong>WeightView</strong> <span class="pill pill-green">一维权重</span></div></td>
                 <td><div class="type-syntax">!pto.linx.weight_view&lt;N, T&gt;</div></td>
                 <td>一维连续 <code>N</code> 元素，与二维带 <code>row_stride</code> 的 GMView 隔离；支持常量权重窗口越界检查</td>
                 <td>ABI 单指针 <code>(T* ptr)</code></td>
               </tr>
               <tr>
-                <td><div class="type-name-cell"><strong>PredicateRef</strong> <span class="pill pill-blue">!529</span></div></td>
+                <td><div class="type-name-cell"><strong>PredicateRef</strong> <span class="pill pill-blue">谓词引用</span></div></td>
                 <td><div class="type-syntax">!pto.linx.predicate_ref&lt;Basis&gt;</div></td>
                 <td>只读谓词 Tile 引用，基类须为 Local <code>row_major / m16 / m32</code> 数值 tile；零耦合于比较 Op</td>
                 <td><code>const pto::PredicateTile&lt;Local&gt;&amp;</code></td>
               </tr>
               <tr>
-                <td><div class="type-name-cell"><strong>ReinterpretView</strong> <span class="pill pill-blue">!529</span></div></td>
+                <td><div class="type-name-cell"><strong>ReinterpretView</strong> <span class="pill pill-blue">位重解释</span></div></td>
                 <td><div class="type-syntax">!pto.linx.reinterpret_view&lt;Backing, NewT&gt;</div></td>
                 <td>Local 数值源的只读位重解释。新旧元素均至少为 8 位，且位宽相同</td>
                 <td><code>pto::reinterpret_tile&lt;NewT&gt;(src)</code></td>
               </tr>
               <tr>
-                <td><div class="type-name-cell"><strong>Reader / Writer</strong> <span class="pill pill-blue">!529</span></div></td>
+                <td><div class="type-name-cell"><strong>Reader / Writer</strong> <span class="pill pill-blue">借用句柄</span></div></td>
                 <td><div class="type-syntax">!pto.linx.reader&lt;P&gt;<br/>!pto.linx.writer&lt;P&gt;</div></td>
                 <td>按 128B CELL 偏移切分只读 / 组装视图的借用句柄</td>
                 <td><code>pto::TileReader&lt;P&gt;</code><br/><code>pto::TileWriter&lt;P&gt;</code></td>
               </tr>
               <tr>
-                <td><div class="type-name-cell"><strong>Read / WriteView</strong> <span class="pill pill-blue">!529</span></div></td>
+                <td><div class="type-name-cell"><strong>Read / WriteView</strong> <span class="pill pill-blue">分片视图</span></div></td>
                 <td><div class="type-syntax">!pto.linx.read_view&lt;P, Part&gt;<br/>!pto.linx.write_view&lt;P, Part&gt;</div></td>
                 <td>子片视图；<code>write_view</code> 强制<strong>单次消费</strong></td>
                 <td><code>ptoas_linx::{read, first, middle, last, single}</code></td>
               </tr>
               <tr>
-                <td><div class="type-name-cell"><strong>IndexedByteRange</strong> <span class="pill pill-violet">!568</span></div></td>
+                <td><div class="type-name-cell"><strong>IndexedByteRange</strong> <span class="pill pill-violet">边界约束</span></div></td>
                 <td><div class="type-syntax">!pto.linx.indexed_byte_range</div></td>
                 <td><strong>闭区间 <code>[min, max]</code></strong>（两端均包含），约束访问<strong>起始字节偏移</strong>（<code>[0, 0]</code> 允许基址对齐 f32）</td>
                 <td><code>pto::IndexedByteRange{min, max}</code></td>
@@ -1873,7 +1873,7 @@ input[type="range"] {
         <h2>分片借用与跨 PE 组装：Reader / Writer 与 <code>writer_core4</code></h2>
       </div>
       <p class="chapter-intro">
-        PTO-C 将所有分片读取、跨 PE 组装与多代流水统一收拢到 <code>TileReader</code> / <code>TileWriter</code>（<code>!529</code>）和 <code>writer_core4</code>（<code>!570</code>）。下方仿真完整演示 128B CELL 块的组装、消费点拦截与双代显式 SSA 并行。
+        PTO-C 将所有分片读取、跨 PE 组装与多代流水统一收拢到 <code>TileReader</code> / <code>TileWriter</code> 与 <code>writer_core4</code>。下方仿真完整演示 128B CELL 块的组装、消费点拦截与双代显式 SSA 并行。
       </p>
 
       <div class="card">
@@ -1915,7 +1915,7 @@ input[type="range"] {
         <h2>预取扫描雷达、原子碰撞对比与尾字节状态机</h2>
       </div>
       <p class="chapter-intro">
-        聚焦 <code>!529</code>、<code>!567</code>、<code>!568</code> 中三大高频易错硬件机制：<code>TPREFETCH</code> 按 2 的幂拆分同时保留运行时 <code>stride</code>、整齐原子写回 vs 零散索引原子聚集、以及 <code>pad=null</code> 尾字节保留与 <code>TUNPACK</code> 尾 word 提取。
+        聚焦三大高频易错硬件机制：<code>TPREFETCH</code> 按 2 的幂拆分同时保留运行时 <code>stride</code>、整齐原子写回 vs 零散索引原子聚集、以及 <code>pad=null</code> 尾字节保留与 <code>TUNPACK</code> 尾 word 提取。
       </p>
 
       <div class="card">
@@ -1992,7 +1992,7 @@ input[type="range"] {
     <section class="chapter" id="sec6">
       <div class="chapter-head">
         <span class="chapter-idx">06</span>
-        <h2>Cube 矩阵脉动、Fixp 融合流水、尾块追踪与角色波纹（<code>!569</code>）</h2>
+        <h2>Cube 矩阵脉动、Fixp 融合流水、尾块追踪与角色波纹</h2>
       </div>
       <p class="chapter-intro">
         12 个矩阵 / GEMV 算子共用 <code>MatrixOperands</code> 14 槽位统一解码。下方仿真覆盖脉动乘加、Fixp 融合后处理、17 行协作尾块逐 PE 有效行检查与 <code>LinxTileRoleAnalysis</code> 角色传播波纹。
@@ -2029,7 +2029,7 @@ input[type="range"] {
         <h2>85 个 Linx Op 使用手册与 IR → C++ 对照实验室</h2>
       </div>
       <p class="chapter-intro">
-        按操作名称、类别或引入 PR 检索全部 85 个算子。每个条目均配备<strong>专属实时动图原理演示</strong>、输入输出契约、边界约束、语法高亮 IR 示例、完整 <code>.pto</code> 模块与生成的 PTO-C C++ 代码（基于集成提交 <code>ae8306418</code> 与 <code>pto-isa!2202 / bcb33dc</code>）。
+        按操作名称、类别或能力模块检索全部 85 个算子。每个条目均配备<strong>专属实时动图原理演示</strong>、输入输出契约、边界约束、语法高亮 IR 示例、完整 <code>.pto</code> 模块与对应的 PTO-C C++ 生成代码。
       </p>
 
       <div class="card handbook-card">
@@ -2048,14 +2048,14 @@ input[type="range"] {
               <option value="">全部类别 (11 类)</option>
             </select>
           </div>
-          <div class="seg-group" id="opPrFilter" role="group" aria-label="按引入操作的 PR 筛选">
+          <div class="seg-group" id="opPrFilter" role="group" aria-label="按能力模块筛选">
             <button type="button" class="seg-btn active" data-f="all" aria-pressed="true">全部 (85)</button>
-            <button type="button" class="seg-btn" data-f="base">基线 (10)</button>
-            <button type="button" class="seg-btn" data-f="529">!529 (25)</button>
-            <button type="button" class="seg-btn" data-f="567">!567 (11)</button>
-            <button type="button" class="seg-btn" data-f="568">!568 (24)</button>
-            <button type="button" class="seg-btn" data-f="569">!569 (11)</button>
-            <button type="button" class="seg-btn" data-f="570">!570 (4)</button>
+            <button type="button" class="seg-btn" data-f="base">基础算子 (10)</button>
+            <button type="button" class="seg-btn" data-f="529">类型与视图 (25)</button>
+            <button type="button" class="seg-btn" data-f="567">Shared / 原子 (11)</button>
+            <button type="button" class="seg-btn" data-f="568">索引 GM (24)</button>
+            <button type="button" class="seg-btn" data-f="569">矩阵 / GEMV (11)</button>
+            <button type="button" class="seg-btn" data-f="570">ND / 卷积 (4)</button>
           </div>
         </div>
         <div class="op-workbench">
@@ -2074,11 +2074,11 @@ input[type="range"] {
         <p class="card-sub">悬停或点击<strong>左侧 IR 或右侧 C++ 任意一行</strong>，同色数字标签即双向高亮对应降级语句；默认开启自动换行，完整显示长模板类型。</p>
         <div class="hud-bar">
           <div class="seg-group" id="labTabs">
-            <button type="button" class="seg-btn active" data-lab="rw">!529 Reader/Writer + tlea</button>
-            <button type="button" class="seg-btn" data-lab="weight">!567 Weight TLOAD + 谓词原子</button>
-            <button type="button" class="seg-btn" data-lab="idx">!568 闭区间 MGATHER + POPC</button>
-            <button type="button" class="seg-btn" data-lab="mtx">!569 Fixp &amp; ACC+CScale</button>
-            <button type="button" class="seg-btn" data-lab="nd">!570 Shared ND &amp; 四 PE Im2Col</button>
+            <button type="button" class="seg-btn active" data-lab="rw">Reader/Writer + tlea</button>
+            <button type="button" class="seg-btn" data-lab="weight">Weight TLOAD + 谓词原子</button>
+            <button type="button" class="seg-btn" data-lab="idx">闭区间 MGATHER + POPC</button>
+            <button type="button" class="seg-btn" data-lab="mtx">Fixp &amp; ACC+CScale</button>
+            <button type="button" class="seg-btn" data-lab="nd">Shared ND &amp; 四 PE Im2Col</button>
           </div>
         </div>
         <div class="grid-2 lab-grid">
@@ -2108,14 +2108,14 @@ input[type="range"] {
         <h2>端到端实战：从 <code>.pto</code> 到 CPU-SIM 与 <code>gfrun</code> 仿真</h2>
       </div>
       <p class="chapter-intro">
-        CPU-SIM 使用固定版 <code>pto-isa!2202</code>。设备 SDK 已支持的程序可用 Linx LLVM 编成 ELF，再用 <code>gfrun</code> 检查输出。集成验证覆盖 10 个 <code>gfrun</code> 用例（含整块 Shared 双代流水）；显式 <code>TileWriter</code> 双代程序已在 CPU-SIM 验证，设备执行仍需 SDK 提供公开 <code>TileWriter</code> 定义。
+        从 <code>.pto</code> 源码出发提供两条标准编译与仿真路径：通过 <code>pto-isa</code> 进行主机端 C++20 <strong>CPU-SIM</strong> 数值验证（支持 4-PE <code>runCore</code> 与 ASan），或通过 Linx LLVM 交叉编译为 ELF 后使用 <strong><code>gfrun</code></strong> 进行硬件功能仿真与内存比对。
       </p>
 
-      <div class="grid-2" style="margin-bottom:20px">
+      <div class="grid-2">
         <div class="card" style="margin-bottom:0">
           <div class="card-head" style="margin-bottom:12px">
-            <h3>路径 A：CPU-SIM 数值回归</h3>
-            <span class="pill pill-blue">pto-isa!2202</span>
+            <h3>路径 A：CPU-SIM 数值验证</h3>
+            <span class="pill pill-blue">C++20 · pto-isa</span>
           </div>
           <div class="code-panel" style="margin-bottom:0">
             <div class="code-bar">
@@ -2138,48 +2138,6 @@ input[type="range"] {
             </div>
             <div class="code-body is-wrapped" id="cmdGfrun"></div>
           </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head" style="margin-bottom:14px">
-          <h3>5-PR 测试增量与服务器集成实跑记录</h3>
-        </div>
-        <div class="grid-3" style="margin-bottom:18px">
-          <div class="stat-card emerald">
-            <div class="stat-num">57 / 57</div>
-            <div class="stat-title">集成 Linx lit 回归通过</div>
-            <div class="stat-sub">含 5 PR 新增 32 个 <code>.pto</code> + 1 个 lit 配置</div>
-          </div>
-          <div class="stat-card blue">
-            <div class="stat-num">15 / 15</div>
-            <div class="stat-title">CPU-SIM 数值回归通过</div>
-            <div class="stat-sub">含基线 3 套 + 5 PR 新增 12 套</div>
-          </div>
-          <div class="stat-card violet">
-            <div class="stat-num">10 / 10</div>
-            <div class="stat-title">原版 <code>gfrun</code> 用例通过</div>
-            <div class="stat-sub">整块 Shared ND / 两代流水 / 权重 / 大表 MGATHER / GMOV</div>
-          </div>
-        </div>
-        <div class="tbl-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:10%">PR</th>
-                <th style="width:14%">提交号</th>
-                <th style="width:22%">新增 lit 文件</th>
-                <th style="width:54%">新增 CPU-SIM 运行套数</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><span class="pill pill-blue">!529</span></td><td><code>2fe66e355</code></td><td>12 个 <code>.pto</code></td><td>3 套（<code>local-ops</code> / <code>reader-writer</code> / <code>rearrange-and-tci2d</code>）</td></tr>
-              <tr><td><span class="pill pill-green">!567</span></td><td><code>8a41ffb19</code></td><td>6 个 <code>.pto</code></td><td>3 套 Core4（<code>shared-collective</code> / <code>shared-transfer-atomic</code> / <code>tstore-atomic</code>）</td></tr>
-              <tr><td><span class="pill pill-violet">!568</span></td><td><code>bc4bbe6f9</code></td><td>7 个 <code>.pto</code></td><td>3 套（<code>advanced-indexed</code> / <code>mgather</code> / <code>mscatter</code>）</td></tr>
-              <tr><td><span class="pill pill-amber">!569</span></td><td><code>4e97a2c43</code></td><td>4 个 <code>.pto</code></td><td>2 套（<code>matrix-and-tci</code> / <code>matrix-advanced</code>）</td></tr>
-              <tr><td><span class="pill pill-rose">!570</span></td><td><code>ec86a7941</code></td><td>3 个 <code>.pto</code> + <code>lit.local.cfg.py</code></td><td>1 套 Core4（<code>shared-nd-conv</code>）</td></tr>
-            </tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -2461,7 +2419,7 @@ function vizTload(ctx, t, mode) {
   txt(ctx, mode === 'cube' ? 'pad=zero 填充物理尾部 → definedCellTails ✓' : '普通模式读取 2D 矩形；权重模式抽取 1D weight_view', 580, 174, th.ink2, 10.2, 'center', '600');
   drawStageNote(ctx, mode === 'cube'
     ? 'tload.cube 将 GM 装入 Local CUBE 布局；pad=zero 定义物理尾字节，pad=null 保留原有尾部定义状态'
-    : 'tload 按 GM 运行时元素行距 stride 逐行搬入片上 Tile（!567 扩展支持 Shared 与 1D weight_view 窗口）');
+    : 'tload 按 GM 运行时元素行距 stride 逐行搬入片上 Tile（支持 Shared 与 1D weight_view 窗口）');
 }
 
 function vizTloadShared(ctx, t) {
@@ -2556,7 +2514,7 @@ function vizTstore(ctx, t, isPart) {
       }
     });
     txt(ctx, 'stride 末尾 padding 列保持原值不被覆盖', 558, 174, th.muted, 10.5, 'center', '600');
-    drawStageNote(ctx, 'tstore 按二维 GM 视图行距写出片上有效区域（!567 扩展支持 Shared pe_mask 写出）');
+    drawStageNote(ctx, 'tstore 按二维 GM 视图行距写出片上有效区域（支持 Local 与 Shared pe_mask 写出）');
   }
 }
 
@@ -4317,7 +4275,7 @@ let pipeCase = 'whole_nd';
 const pipeSpecs = {
   whole_nd: {
     failGate: -1, deviceWarn: false,
-    info: '<strong>整块 Shared ND 转换与两代整块矩阵流水</strong>：顺利穿过 L0–L5 全部关卡，<code>--emit-pto-ir</code>、<code>CPU-SIM (pto-isa!2202)</code> 与 <code>gfrun</code> 三层全部绿灯通过。'
+    info: '<strong>整块 Shared ND 转换与两代整块矩阵流水</strong>：顺利穿过 L0–L5 全部关卡，<code>--emit-pto-ir</code>、<code>CPU-SIM (pto-isa)</code> 与 <code>gfrun</code> 三层全部绿灯通过。'
   },
   writer_dual: {
     failGate: -1, deviceWarn: true,
@@ -4356,7 +4314,7 @@ const pipeC = initCanvas('cPipe', 900, 275, (ctx, t) => {
 
   const tiers = [
     { y: 54, lbl: '层次 1: --emit-pto-ir', ok: spec.failGate !== 4, warn: false },
-    { y: 134, lbl: '层次 2: CPU-SIM (!2202)', ok: spec.failGate < 0, warn: false },
+    { y: 134, lbl: '层次 2: CPU-SIM 仿真', ok: spec.failGate < 0, warn: false },
     { y: 214, lbl: '层次 3: 设备 / gfrun', ok: spec.failGate < 0 && !spec.deviceWarn, warn: spec.deviceWarn }
   ];
 
@@ -4429,43 +4387,60 @@ document.querySelectorAll('[data-pipe]').forEach(b => b.onclick = () => {
 document.getElementById('pipeReplayBtn').onclick = () => { pipeC.t = 0; };
 document.getElementById('pipeInfo').innerHTML = pipeSpecs[pipeCase].info;
 
-// ================= SECTION 2: 5-PR DAG TOPOLOGY =================
+// ================= SECTION 2: MODULE ARCHITECTURE DAG =================
+const MODULE_LABEL = {
+  base: '基础算子',
+  '529': '类型与视图',
+  '567': 'Shared / 原子',
+  '568': '索引 GM',
+  '569': '矩阵 / GEMV',
+  '570': 'ND / 卷积'
+};
+const MODULE_SHORT = {
+  base: '基础',
+  '529': '视图',
+  '567': 'Shared',
+  '568': '索引',
+  '569': '矩阵',
+  '570': '卷积'
+};
+
 const prMeta = {
   master: {
-    title: 'master 基线（0ae9b001b）· 10 个基础 Op',
+    title: 'Layer 0 · 核心基础算子（10 Ops）',
     filterKey: 'base',
     deps: [],
     body: '包含 <code>alloc_tile</code>、<code>tload</code>、<code>tstore</code>、<code>tadd</code>、<code>texp</code>、<code>trowmax</code>、<code>trowsum</code>、<code>trowexpandsub</code>、<code>trowexpanddiv</code>、<code>tmatmul</code>。搬运与基础算术的读写操作数支持分片视图；<code>alloc_tile</code> 产出完整 tile，矩阵主输入和输出要求完整 tile。'
   },
   '529': {
-    title: 'PR !529（2fe66e355）· 底座 +25 Ops',
+    title: 'Layer 1 · 类型与视图底座（25 Ops）',
     filterKey: '529',
     deps: ['master'],
-    body: '引入 12 种硬件低精度类型、<code>predicate_ref</code>、9 个 Reader/Writer/reinterpret 原语、<code>tload.cube</code> / <code>tmov</code> / <code>tprefetch</code>、5 个序列与三角 Op、8 个重排/打包/<code>tlea</code>；实现双目标 EmitC 与 O(N) <code>LinxTileRoleAnalysis</code>。新增 12 个 lit + 3 套 CPU-SIM。'
+    body: '提供 12 种硬件低精度类型、<code>predicate_ref</code>、9 个 Reader/Writer/reinterpret 原语、<code>tload.cube</code> / <code>tmov</code> / <code>tprefetch</code>、5 个序列与三角 Op、8 个重排/打包/<code>tlea</code>；构建双目标 EmitC 与 O(N) <code>LinxTileRoleAnalysis</code> 静态角色推理。'
   },
   '567': {
-    title: 'PR !567（8a41ffb19）· Shared 协作与规则原子 +11 Ops',
+    title: 'Layer 2 · Shared 协作与规则原子（11 Ops）',
     filterKey: '567',
     deps: ['master', '529'],
-    body: '依赖 <code>!529</code>。引入 <code>weight_view</code>、<code>LinxMaskedRead/Write</code>、<code>tload.shared</code>、<code>gmov</code>、<code>tstore.part</code>、8 个 <code>tstore.atomic_*</code>；扩展 <code>tload</code>（Shared/Weight）、<code>tstore</code>（Shared）、<code>tmov</code>（L2S/S2L）。新增 6 个 lit + 3 套 Core4 CPU-SIM。'
+    body: '构建于类型与视图底座之上。引入 <code>weight_view</code>、<code>LinxMaskedRead/Write</code>、<code>tload.shared</code>、<code>gmov</code>、<code>tstore.part</code> 与 8 个 <code>tstore.atomic_*</code>；同时扩展 <code>tload</code>（Shared / Weight）、<code>tstore</code>（Shared）与 <code>tmov</code>（Local ↔ Shared）。'
   },
   '568': {
-    title: 'PR !568（bc4bbe6f9）· 索引 GM 访存 +24 Ops',
+    title: 'Layer 2 · 闭区间索引 GM 访存（24 Ops）',
     filterKey: '568',
     deps: ['master', '529'],
-    body: '依赖 <code>!529</code>（与 <code>!567</code> 并行）。引入闭区间 <code>indexed_byte_range</code> + 12 个 <code>mgather*</code> + 11 个 <code>mscatter*</code>（含无 <code>%val</code> 的 <code>mscatter.popc</code>）。新增 7 个 lit + 3 套 CPU-SIM。'
+    body: '与 Shared 协作层并行扩展。引入闭区间 <code>indexed_byte_range</code> 以及 12 个 <code>mgather*</code> + 11 个 <code>mscatter*</code>（涵盖掩码访存、CAS/EXCH/原子归约以及无 <code>%val</code> 的直方图计数 <code>mscatter.popc</code>）。'
   },
   '569': {
-    title: 'PR !569（4e97a2c43）· 矩阵 / GEMV / Fixp +11 Ops',
+    title: 'Layer 3 · 矩阵 / GEMV / MX 与 Fixp（11 Ops）',
     filterKey: '569',
     deps: ['master', '529', '567'],
-    body: '依赖 <code>!567</code>。通过 <code>LinxMatrix</code> 14 槽位统一解码 6×<code>tmatmul*</code> + 6×<code>tgemv*</code>、支持单侧/双侧 MX、流式 <code>pto::fixp::*</code> lambda 以及 17 行协作尾块逐 PE 有效行追踪。新增 4 个 lit + 2 套 CPU-SIM。'
+    body: '构建于 Shared 协作层之上。通过 <code>LinxMatrix</code> 14 槽位统一解码 6×<code>tmatmul*</code> + 6×<code>tgemv*</code>，支持无/单/双侧 MX 微块缩放、流式 <code>pto::fixp::*</code> 融合后处理，以及 17 行协作尾块逐 PE 有效行静态追踪。'
   },
   '570': {
-    title: 'PR !570（ec86a7941）· Shared ND 与 Im2Col +4 Ops',
+    title: 'Layer 3 · Shared ND 与 Im2Col 卷积（4 Ops）',
     filterKey: '570',
     deps: ['master', '529', '567'],
-    body: '依赖 <code>!567</code>（与 <code>!569</code> 并行）。引入 <code>writer_core4</code> + <code>tmov.cube_to_shared_nd</code> + <code>tmov.shared_nd_to_cube</code> + <code>timg2col</code>，全面切到 <code>TileWriter</code> + 显式 SSA 双代流水。新增 3 个 lit + 1 套 Core4 CPU-SIM。'
+    body: '与矩阵高阶层并行扩展。提供 <code>writer_core4</code>、<code>tmov.cube_to_shared_nd</code>、<code>tmov.shared_nd_to_cube</code> 与 <code>timg2col</code>，统一采用 <code>TileWriter</code> 组装与显式 SSA 双代流水。'
   }
 };
 
@@ -4479,7 +4454,7 @@ function renderPrNode(id) {
   document.getElementById('prInfo').innerHTML = `
     <div class="pr-detail-head">
       <strong>${m.title}</strong>
-      <button type="button" class="btn btn-sm" id="jumpPrOps">在 85-Op 手册中筛选此 PR →</button>
+      <button type="button" class="btn btn-sm" id="jumpPrOps">在 85-Op 手册中筛选此模块 →</button>
     </div>
     <div class="pr-detail-body">${m.body}</div>
   `;
@@ -5220,7 +5195,7 @@ function renderGuidePage() {
     <div class="op-doc-header">
       <div class="op-meta-row">
         <span class="pill pill-slate">${escHtml(o.family)}</span>
-        <span class="pill ${prBadgeClass(o.pr)}">${o.pr === 'base' ? 'master 基线' : 'PR !' + o.pr}</span>
+        <span class="pill ${prBadgeClass(o.pr)}">${escHtml(MODULE_LABEL[o.pr] || o.pr)}</span>
         <span class="pill pill-blue">${escHtml(o.api)}</span>
         <button type="button" class="btn btn-sm op-permalink-btn" data-copy-link>复制锚点链接</button>
       </div>
@@ -5302,8 +5277,8 @@ function renderGuidePage() {
     </div>
 
     <div class="op-source">
-      <span>集成验证版本：<code>ae8306418</code> · <code>pto-isa!2202</code></span>
-      <a href="${escHtml(example.url)}#L${line}" target="_blank" rel="noopener">原始 lit 用例 · ${escHtml(example.file)}:${line} ↗</a>
+      <span>对应 PTO-C 接口：<code>${escHtml(o.api)}</code></span>
+      <a href="${escHtml(example.url)}#L${line}" target="_blank" rel="noopener">完整参考用例 · ${escHtml(example.file)}:${line} ↗</a>
     </div>
   `;
 
@@ -5356,7 +5331,7 @@ function renderGuideList() {
       <a class="op-choice" href="${opHash(o.name)}" aria-label="pto.linx.${escHtml(o.name)}" aria-current="${o.name === currentOp}">
         <div class="op-choice-top">
           <span class="op-choice-name">${escHtml(o.name)}</span>
-          <span class="op-choice-pr">${o.pr === 'base' ? 'base' : '!' + o.pr}</span>
+          <span class="op-choice-pr">${escHtml(MODULE_SHORT[o.pr] || o.pr)}</span>
         </div>
         <div class="op-choice-api">${escHtml(o.api)}</div>
       </a>
@@ -5571,13 +5546,13 @@ document.querySelectorAll('[data-copy-target]').forEach(btn => {
 // ================= GLOBAL COMMAND PALETTE (CMD+K / CTRL+K) =================
 const CHAPTER_ITEMS = [
   { kind: 'sec', id: 'sec1', title: '01 · 硬件架构与动态数据流', sub: 'Core4 4-PE / TLSU / Shared 256KiB / Ascend 六维对比', tag: '章节' },
-  { kind: 'sec', id: 'sec2', title: '02 · 编译管线、三层边界与 5-PR', sub: 'L0-L5 校验门禁 / IR 往返 / CPU-SIM / gfrun / 5-PR DAG', tag: '章节' },
+  { kind: 'sec', id: 'sec2', title: '02 · 编译管线、三层边界与模块架构', sub: 'L0-L5 校验门禁 / IR 往返 / CPU-SIM / gfrun / 六大能力分层', tag: '章节' },
   { kind: 'sec', id: 'sec3', title: '03 · FP4/MXFP4 编码与类型体系', sub: 'f4E2M1x2 / f8E8M0 / 10 种 IR 类型契约', tag: '章节' },
   { kind: 'sec', id: 'sec4', title: '04 · Reader/Writer 与 Core4 组装', sub: '128B CELL / writer_core4 / timg2col 双代 SSA', tag: '章节' },
   { kind: 'sec', id: 'sec5', title: '05 · 预取雷达、原子碰撞与尾字节', sub: 'TPREFETCH 2 的幂 / tstore.atomic / mgather / pad=null / TUNPACK', tag: '章节' },
   { kind: 'sec', id: 'sec6', title: '06 · 矩阵脉动、Fixp 与角色波纹', sub: 'TMATMUL / TGEMV / Fixp / 17 行尾块 / LinxTileRoleAnalysis', tag: '章节' },
-  { kind: 'sec', id: 'sec7', title: '07 · 85 个 Op 使用手册与对照实验室', sub: '逐 Op 语法、约束、完整 .pto 与 C++ 输出', tag: '章节' },
-  { kind: 'sec', id: 'sec8', title: '08 · 端到端实战：CPU-SIM 与 gfrun', sub: 'pto-isa!2202 / Linx LLVM / gfrun 集成测试记录', tag: '章节' }
+  { kind: 'sec', id: 'sec7', title: '07 · 85 个 Op 使用手册与对照实验室', sub: '逐 Op 动图演示、约束、完整 .pto 与 C++ 输出', tag: '章节' },
+  { kind: 'sec', id: 'sec8', title: '08 · 端到端实战：CPU-SIM 与 gfrun', sub: 'pto-isa CPU-SIM / Linx LLVM 交叉编译 / gfrun 仿真', tag: '章节' }
 ];
 
 const cmdOverlay = document.getElementById('cmdOverlay');
@@ -5600,7 +5575,7 @@ function renderCmdResults() {
     cmdItems = [
       ...CHAPTER_ITEMS.slice(0, 4),
       ...[...opIndex.values()].slice(0, 8).map(o => ({
-        kind: 'op', id: o.name, title: 'pto.linx.' + o.name, sub: `${o.api} · ${o.purpose}`, tag: o.pr === 'base' ? 'base' : '!' + o.pr
+        kind: 'op', id: o.name, title: 'pto.linx.' + o.name, sub: `${o.api} · ${o.purpose}`, tag: MODULE_SHORT[o.pr] || o.pr
       }))
     ];
   } else {
@@ -5608,7 +5583,7 @@ function renderCmdResults() {
     const ops = [...opIndex.values()]
       .filter(o => words.every(w => o.searchText.includes(w)))
       .slice(0, 20)
-      .map(o => ({ kind: 'op', id: o.name, title: 'pto.linx.' + o.name, sub: `${o.api} · ${o.purpose}`, tag: o.pr === 'base' ? 'base' : '!' + o.pr }));
+      .map(o => ({ kind: 'op', id: o.name, title: 'pto.linx.' + o.name, sub: `${o.api} · ${o.purpose}`, tag: MODULE_SHORT[o.pr] || o.pr }));
     cmdItems = [...ops, ...secs];
   }
   cmdSel = 0;
