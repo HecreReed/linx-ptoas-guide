@@ -1594,7 +1594,7 @@ input[type="range"] {
         <p class="card-sub">切换执行模式观察实时数据传输与引擎激发；<strong>直接点击图中的任意硬件模块</strong>可高亮该模块并查看对应设计契约。</p>
         <div class="hud-bar">
           <div class="seg-group" role="tablist" aria-label="执行模式">
-            <button class="seg-btn active" data-arch="local">单 PE Local 计算流</button>
+            <button class="seg-btn active" data-arch="local">PE Local 独立计算流</button>
             <button class="seg-btn" data-arch="shared">4-PE Core4 Shared 发布与广播</button>
             <button class="seg-btn" data-arch="indexed">GM 稀疏索引访存 (MGATHER)</button>
           </div>
@@ -1608,10 +1608,10 @@ input[type="range"] {
           </div>
         </div>
         <div class="canvas-wrap">
-          <canvas id="cArch" class="sim clickable" width="900" height="410"></canvas>
+          <canvas id="cArch" class="sim clickable" width="900" height="450"></canvas>
         </div>
         <div class="info-panel" id="archInfo">
-          <strong>当前模式：单 PE Local 计算流</strong> — <code>TLOAD</code> 经 TLSU 将 GM 矩形载入 PE0 Local（≤ 64 KiB），随后送入 CUBE 与 TEPL/SFU 引擎完成计算并经 <code>TSTORE</code> 写回 GM。点击画布任意模块查看详情。
+          <strong>当前模式：PE Local 独立计算流（以 PE0 为例，4-PE 可并行）</strong> — <code>TLOAD</code> 经核内共享 TLSU 将 GM 矩形载入 PE 私有 Local（≤ 64 KiB），直接驱动本 PE 独立的 <code>CUBE</code> 与 <code>VEC (TEPL/SFU)</code> 完成计算，再经 TLSU <code>TSTORE</code> 写回 GM；核内 <code>Shared Tile</code> 保持空闲。点击画布任意模块查看硬件契约。
         </div>
       </div>
 
@@ -4068,165 +4068,375 @@ let archMode = 'local';
 let archSelected = null;
 let archHovered = null;
 
-const archHits = [
-  { id: 'gm', x: 20, y: 26, w: 162, h: 358, info: '<strong>Global Memory（外部内存）</strong>：二维 <code>partition_tensor_view</code> 校验 <code>rows/cols ∈ i32</code> 与总字节跨度不溢出 <code>i64</code>；一维连续 <code>weight_view&lt;N,T&gt;</code> 仅传裸指针不带 stride。' },
-  { id: 'tlsu', x: 222, y: 92, w: 122, h: 226, info: '<strong>TLSU DMA 引擎</strong>：统一负责 GM ↔ Local / Shared 搬运、2 的幂拆片 <code>TPREFETCH</code>、Core4 <code>GMOV</code>、<code>TIMG2COL</code>、原子写回及闭区间 <code>MGATHER*</code> / <code>MSCATTER*</code>。' },
-  { id: 'shared', x: 384, y: 26, w: 262, h: 102, info: '<strong>Shared Tile（≤ 256 KiB）</strong>：4 个 PE 共享，须经整块单 PE 发布或 <code>writer_core4</code> 全 CELL 组装 <code>finish</code> 进入 <code>Published</code> 后才能读取。' },
-  { id: 'pe', x: 384, y: 148, w: 262, h: 236, info: '<strong>Core4 协作域（4×PE，每 PE Local ≤ 64 KiB）</strong>：<code>pe_mask</code> 4 位选择参与 PE（PE0=8, PE1=4, PE2=2, PE3=1），合法集合 <code>{0, 1, 2, 4, 8, 12, 14, 15}</code>。' },
-  { id: 'cube', x: 686, y: 34, w: 194, h: 158, info: '<strong>CUBE + FIXP 矩阵引擎</strong>：执行 12 个 <code>TMATMUL*</code> / <code>TGEMV*</code> 变体，要求完整 <code>TileBuf</code>，融合 PreQuant / ReLU / CScale / RowMax / GroupMax。' },
-  { id: 'vec', x: 686, y: 214, w: 194, h: 158, info: '<strong>TEPL / SFU 序列与重排</strong>：执行 <code>TCI*</code> / <code>TTRI</code> / <code>TLEA</code> / <code>TPACK</code> / <code>TUNPACK</code> / <code>TPERMUTE</code> / <code>TSHUF</code>，支持 <code>read_view</code> / <code>write_view</code> 分片。' }
+const ARCH_W = 900;
+const ARCH_H = 450;
+
+const ARCH_PE_CARDS = [
+  { idx: 0, x: 378, y: 202, w: 236, h: 98, lbl: 'PE 0 (8)', mask: 8 },
+  { idx: 1, x: 626, y: 202, w: 236, h: 98, lbl: 'PE 1 (4)', mask: 4 },
+  { idx: 2, x: 378, y: 310, w: 236, h: 98, lbl: 'PE 2 (2)', mask: 2 },
+  { idx: 3, x: 626, y: 310, w: 236, h: 98, lbl: 'PE 3 (1)', mask: 1 }
 ];
-const archModeInfo = {
-  local: '<strong>当前模式：单 PE Local 计算流</strong> — <code>TLOAD</code> 经 TLSU 将 GM 矩形载入 PE0 Local（≤ 64 KiB），并行送入 CUBE 与 TEPL/SFU 计算，随后 <code>TSTORE</code> 写回 GM。点击画布任意模块查看硬件契约。',
-  shared: '<strong>当前模式：4-PE Core4 Shared 协作</strong> — 4 个 PE 并行将 C32 条带组装到 Shared（≤ 256 KiB），填满后触发 <code>PUBLISHED</code> 广播波纹，全员拉入 CUBE 矩阵乘。',
-  indexed: '<strong>当前模式：GM 稀疏索引访存</strong> — PE 发出零散字节偏移（受闭区间 <code>[min, max]</code> 保护），经 TLSU 命中 GM 不连续地址，<code>MGATHER_ADD</code> 同时把旧值带回 Local。'
+
+const archInfoMap = {
+  gm: '<strong>Global Memory（核外外部内存）</strong>：位于 Core4 核外；二维 <code>partition_tensor_view</code> 携带运行时元素 <code>stride</code>（校验 <code>rows/cols ∈ i32</code> 与总字节跨度不溢出 <code>i64</code>），一维连续 <code>weight_view&lt;N,T&gt;</code> 仅传裸指针不带 stride。',
+  tlsu: '<strong>核内共享 TLSU 搬运引擎（4-PE 共用前端）</strong>：所有 Tile 级 GM 访存（<code>TLOAD</code> / <code>TSTORE</code> / <code>TPREFETCH</code> / <code>TIMG2COL</code> / <code>TSTORE_ATOMIC_*</code> / 闭区间 <code>MGATHER*</code> &amp; <code>MSCATTER*</code>）及片内 <code>TMOV_L2S/S2L</code>、<code>GMOV</code> 均经由 TLSU 完成，不存在绕开 TLSU 的 Tile 直连路径。',
+  shared: '<strong>Shared Tile（核内 4-PE 共享 · ≤ 256 KiB · RowMajor）</strong>：位于单个 PE 之外、Core4 核之内；须经整块单 PE 发布或 <code>writer_core4</code> 全 CELL 组装 <code>finish</code> 进入 <code>PUBLISHED</code> 后，才可供 4 个 PE 读取或直接喂给 4 套 CUBE 做协作矩阵乘。',
+  cube: '<strong>4× CUBE + FIXP 引擎（每 PE 独享一套）</strong>：每个 PE 均配有独立 CUBE 矩阵引擎（4-PE 共 4 套），执行 12 个 <code>TMATMUL*</code> / <code>TGEMV*</code> 变体，融合 PreQuant / ReLU / CScale / RowMax / GroupMax；协作矩阵乘时 4 套 CUBE 可同时消费核内同一份 <code>Shared B</code>。',
+  vec: '<strong>4× VEC (TEPL / SFU) 引擎（每 PE 独享一套）</strong>：每个 PE 均配有独立向量与特殊功能单元（4-PE 共 4 套），执行逐元素（<code>TEPL</code>）、归约广播（<code>SFU</code>）及 <code>TCI*</code> / <code>TLEA</code> / <code>TPACK</code> / <code>TUNPACK</code> / <code>TPERMUTE</code> / <code>TSHUF</code> 重排，与 CUBE 共用本 PE 的 Local 寄存器。',
+  pe: '<strong>4× PE 私有 Local 域（每 PE Local ≤ 64 KiB）</strong>：4 个 PE 各有独立 PC、私有 Local Tile 寄存器、独立 CUBE 与 VEC；<code>pe_mask</code> 4 位选择参与 PE（PE0=8, PE1=4, PE2=2, PE3=1），合法集合 <code>{0, 1, 2, 4, 8, 12, 14, 15}</code>。',
+  core4: '<strong>Linx Core4 单核边界</strong>：1 个 Linx 核内包含共享 TLSU、共享 Shared Tile（≤ 256 KiB）与 4 个同构 PE（每 PE 独享 Local ≤ 64 KiB + 独立 CUBE + 独立 VEC/TEPL/SFU）；仅 Global Memory 位于核外。'
 };
 
-const archC = initCanvas('cArch', 900, 410, (ctx, t) => {
-  const th = T();
-  drawGridBg(ctx, 900, 410);
-  const cyc = (t % 4.8) / 4.8;
-  const sharedPub = archMode === 'shared' && cyc >= 0.48;
+// Hit boxes ordered from finest sub-module to coarsest enclosing frame
+const archHits = [
+  { id: 'gm', x: 16, y: 18, w: 168, h: 414 },
+  { id: 'tlsu', x: 220, y: 58, w: 128, h: 360 },
+  { id: 'shared', x: 368, y: 58, w: 504, h: 98 },
+  ...ARCH_PE_CARDS.map(p => ({ id: 'cube', x: p.x + 88, y: p.y + 34, w: 68, h: 54 })),
+  ...ARCH_PE_CARDS.map(p => ({ id: 'vec', x: p.x + 162, y: p.y + 34, w: 66, h: 54 })),
+  ...ARCH_PE_CARDS.map(p => ({ id: 'pe', x: p.x, y: p.y, w: p.w, h: p.h })),
+  { id: 'core4', x: 202, y: 18, w: 682, h: 414 }
+];
 
-  const drawSel = (id, x, y, w, h) => {
+const archModeInfo = {
+  local: '<strong>当前模式：PE Local 独立计算流（以 PE0 为例，4-PE 可并行）</strong> — <code>TLOAD</code> 经核内共享 TLSU 将 GM 矩形载入 PE 私有 Local（≤ 64 KiB），直接驱动本 PE 独立的 <code>CUBE</code> 与 <code>VEC (TEPL/SFU)</code> 完成计算，再经 TLSU <code>TSTORE</code> 写回 GM；核内 <code>Shared Tile</code> 保持空闲。点击画布任意模块查看硬件契约。',
+  shared: '<strong>当前模式：4-PE Core4 Shared 发布与广播</strong> — 4 个 PE 并行将各自 Local 的 C32 条带（<code>C0/C4/C8/C12</code>）组装进核内共享 <code>Shared Tile</code>（≤ 256 KiB），写满触发 <code>PUBLISHED</code> 后，直接广播喂给 4 个 PE 各自的 <code>CUBE</code> 引擎并行算协作矩阵乘。',
+  indexed: '<strong>当前模式：GM 稀疏索引访存（<code>MGATHER_ADD</code> 同址原子碰撞）</strong> — PE0（<code>+8B, +5</code>）与 PE1（<code>+8B, +3</code>）全部经由核内共享 <code>TLSU [INDEXED]</code> 访问 GM 同一地址 <code>0x+08B</code>（受闭区间 <code>[0x00, 0x20]</code> 保护），GM 串行原子累加 <code>10 → 15 → 18</code>，再经 TLSU 分别把旧值 <code>old=10</code> 与 <code>old=15</code> 返回各自 Local。'
+};
+
+function drawArchSegmentPacket(ctx, pts, progress, color, label, labelDy = -22) {
+  if (progress <= 0 || progress >= 1) return;
+  const th = T();
+  const t = Math.max(0, Math.min(1, progress));
+  const segCount = pts.length - 1;
+  // Compute polyline lengths for uniform motion
+  const lens = [];
+  let totalLen = 0;
+  for (let i = 0; i < segCount; i++) {
+    const dx = pts[i + 1].x - pts[i].x;
+    const dy = pts[i + 1].y - pts[i].y;
+    const d = Math.hypot(dx, dy);
+    lens.push(d);
+    totalLen += d;
+  }
+  const ptAt = u => {
+    let dist = Math.max(0, Math.min(1, u)) * totalLen;
+    for (let i = 0; i < segCount; i++) {
+      if (dist <= lens[i] || i === segCount - 1) {
+        const f = lens[i] > 0 ? dist / lens[i] : 0;
+        return { x: lerp(pts[i].x, pts[i + 1].x, f), y: lerp(pts[i].y, pts[i + 1].y, f) };
+      }
+      dist -= lens[i];
+    }
+    return pts[pts.length - 1];
+  };
+
+  ctx.save();
+  // Guide polyline
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = isDark ? 0.28 : 0.24;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const e = easeInOut(t);
+  for (let i = 0; i < 6; i++) {
+    const pt = ptAt(Math.max(0, e - i * 0.02));
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, Math.max(1.8, 4.8 - i * 0.52), 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = (1 - i / 6) * 0.55;
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  const head = ptAt(e);
+  ctx.beginPath();
+  ctx.arc(head.x, head.y, 5.2, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+
+  if (label) {
+    const tw = Math.max(46, label.length * 6.8 + 14);
+    const lx = Math.max(tw / 2 + 4, Math.min(ARCH_W - tw / 2 - 4, head.x));
+    const ly = Math.max(20, Math.min(ARCH_H - 18, head.y + labelDy));
+    rrect(ctx, lx - tw / 2, ly - 9.5, tw, 19, 6, th.pillBg, color, 1.3);
+    txt(ctx, label, lx, ly, th.pillInk, 10, 'center', '700', true);
+  }
+  ctx.restore();
+}
+
+const archC = initCanvas('cArch', ARCH_W, ARCH_H, (ctx, t) => {
+  const th = T();
+  drawGridBg(ctx, ARCH_W, ARCH_H);
+  const cyc = (t % 5.4) / 5.4;
+  const sharedPub = archMode === 'shared' && cyc >= 0.46;
+
+  // Dynamic GM value in indexed mode (strictly synchronized with PE0 +5 then PE1 +3 on 0x+08B)
+  let gm08Text = '0x+08B: val = 10';
+  let gm08Hot = false;
+  if (archMode === 'indexed') {
+    if (cyc < 0.34) {
+      gm08Text = '0x+08B: val = 10';
+    } else if (cyc < 0.50) {
+      gm08Text = '0x+08B: 10 → 15';
+      gm08Hot = true;
+    } else if (cyc < 0.78) {
+      gm08Text = '0x+08B: 15 → 18';
+      gm08Hot = true;
+    } else {
+      gm08Text = '0x+08B: val = 18';
+    }
+  }
+
+  const drawSel = (id, x, y, w, h, rad = 14) => {
     if (archSelected === id || archHovered === id) {
       ctx.save();
       ctx.setLineDash(archSelected === id ? [] : [5, 4]);
-      rrect(ctx, x - 4, y - 4, w + 8, h + 8, 16, null, th.blue, archSelected === id ? 2.5 : 1.6);
+      rrect(ctx, x - 3.5, y - 3.5, w + 7, h + 7, rad, null, th.blue, archSelected === id ? 2.4 : 1.5);
       ctx.restore();
     }
   };
 
-  // GM Box
-  rrect(ctx, 20, 26, 162, 358, 13, th.panel, th.blue, 1.8);
-  drawSel('gm', 20, 26, 162, 358);
-  txt(ctx, 'Global Memory', 101, 50, th.blueText, 13.5, 'center', '700');
-  txt(ctx, '外部内存 (HBM / DDR)', 101, 69, th.muted, 10.8, 'center', '500');
-  const gmLbls = ['partition_view R0', '0x+08B: 10→18', 'weight_view (1D)', 'partition_view R3', '0x+20B: idx hit', 'range [min, max]'];
-  for (let r = 0; r < 6; r++) {
-    const hl = archMode === 'indexed' && (r === 1 || r === 4) && cyc > 0.35 && cyc < 0.72;
-    rrect(ctx, 32, 92 + r * 46, 138, 35, 7, hl ? th.blueFill : th.slotFill, hl ? th.blue : th.slotBorder, hl ? 1.8 : 1.1);
-    txt(ctx, gmLbls[r], 101, 109.5 + r * 46, hl ? th.blueText : th.ink2, 10.6, 'center', '600', true);
-  }
+  // ================= 1. OFF-CHIP: GLOBAL MEMORY =================
+  rrect(ctx, 16, 18, 168, 414, 13, th.panel, th.blue, 1.8);
+  drawSel('gm', 16, 18, 168, 414, 16);
+  txt(ctx, 'Global Memory', 100, 42, th.blueText, 13.5, 'center', '700');
+  txt(ctx, '核外外部内存 (HBM / DDR)', 100, 61, th.muted, 10.4, 'center', '500');
 
-  // TLSU Box
-  rrect(ctx, 222, 92, 122, 226, 13, th.tealFill, th.teal, 1.8);
-  drawSel('tlsu', 222, 92, 122, 226);
-  txt(ctx, 'TLSU DMA', 283, 118, th.tealText, 13, 'center', '700');
+  const gmRows = [
+    { lbl: 'partition_view (2D)', hl: archMode === 'local' && cyc < 0.36 },
+    { lbl: gm08Text, hl: gm08Hot },
+    { lbl: 'weight_view (1D)', hl: false },
+    { lbl: 'partition_view Out', hl: archMode === 'local' && cyc > 0.74 },
+    { lbl: 'range [0x00, 0x20]', hl: archMode === 'indexed' && cyc > 0.14 && cyc < 0.62 },
+    { lbl: 'runtime stride', hl: false }
+  ];
+  gmRows.forEach((row, r) => {
+    const ry = 84 + r * 54;
+    rrect(ctx, 28, ry, 144, 40, 7, row.hl ? th.blueFill : th.slotFill, row.hl ? th.blue : th.slotBorder, row.hl ? 1.8 : 1.1);
+    txt(ctx, row.lbl, 100, ry + 20, row.hl ? th.blueText : th.ink2, 10.4, 'center', '600', true);
+  });
+
+  // ================= 2. ON-CHIP CHASSIS: LINX CORE4 =================
+  const coreBg = isDark ? 'rgba(30, 41, 59, 0.34)' : 'rgba(241, 245, 249, 0.68)';
+  const coreBorder = isDark ? '#475569' : '#94a3b8';
+  rrect(ctx, 202, 18, 682, 414, 15, coreBg, coreBorder, 1.8);
+  drawSel('core4', 202, 18, 682, 414, 18);
+  // Core4 top header badge
+  rrect(ctx, 218, 28, 266, 22, 6, th.panel, coreBorder, 1.1);
+  txt(ctx, 'Linx Core4 单核（核内共享 + 4×PE 私有算力）', 351, 39, th.ink, 10.6, 'center', '700');
+  txt(ctx, '提示：点击任意模块查看硬件契约', 782, 39, th.muted, 10.2, 'center', '500');
+
+  // ================= 2A. CORE-SHARED TLSU DMA =================
+  rrect(ctx, 220, 58, 128, 360, 12, th.tealFill, th.teal, 1.8);
+  drawSel('tlsu', 220, 58, 128, 360, 15);
+  txt(ctx, '共享 TLSU DMA', 284, 79, th.tealText, 12.2, 'center', '700');
+  txt(ctx, '4-PE 共用搬运前端', 284, 96, th.muted, 9.8, 'center', '600');
+
+  // Spinning TLSU engine indicator (upper section, completely clear of packet corridor)
   ctx.save();
-  ctx.translate(283, 168);
+  ctx.translate(284, 144);
   ctx.rotate(t * 1.8);
   ctx.beginPath();
-  ctx.arc(0, 0, 22, 0, Math.PI * 1.45);
+  ctx.arc(0, 0, 24, 0, Math.PI * 1.45);
   ctx.strokeStyle = th.teal;
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.restore();
-  txt(ctx, archMode === 'indexed' ? 'INDEXED' : 'TMA', 283, 168, th.tealText, 10.2, 'center', '700', true);
-  ['TLOAD / TSTORE', 'TPREFETCH', 'MGATHER/SCAT', 'TIMG2COL'].forEach((s, idx) => {
-    txt(ctx, s, 283, 218 + idx * 22, th.ink2, 10.5, 'center', '600', true);
+  txt(ctx, archMode === 'indexed' ? 'INDEXED' : 'TMA', 284, 144, th.tealText, 9, 'center', '700', true);
+
+  // Dedicated TLSU Bus Port Corridor (y: 186..294 — all GM<->PE packets pass through here!)
+  ctx.save();
+  ctx.setLineDash([4, 3]);
+  rrect(ctx, 232, 188, 104, 104, 8, isDark ? 'rgba(13,18,28,0.45)' : 'rgba(255,255,255,0.68)', th.teal, 1.1);
+  ctx.restore();
+  txt(ctx, 'TLSU 访存通道', 284, 240, th.muted, 9.2, 'center', '600');
+
+  // Bottom op capability list (y: 310..404, completely clear of corridor)
+  ['TLOAD / TSTORE', 'TPREFETCH', 'MGATHER / SCAT', 'GMOV / IM2COL'].forEach((s, idx) => {
+    txt(ctx, s, 284, 316 + idx * 23, th.ink2, 10, 'center', '600', true);
   });
 
-  // Shared Box
-  rrect(ctx, 384, 26, 262, 102, 13, sharedPub ? th.amberFill : th.panel, sharedPub ? th.amber : th.panelBorder, sharedPub ? 2.2 : 1.5);
-  drawSel('shared', 384, 26, 262, 102);
-  txt(ctx, 'Shared Tile (≤ 256 KiB)', 476, 50, sharedPub ? th.amberText : th.ink, 13, 'center', '700');
-  rrect(ctx, 568, 38, 68, 23, 11, sharedPub ? th.green : th.slotFill, sharedPub ? th.green : th.slotBorder, 1.1);
-  txt(ctx, sharedPub ? 'PUBLISHED' : 'IDLE', 602, 49.5, sharedPub ? '#ffffff' : th.muted, 9.6, 'center', '700', true);
+  // ================= 2B. CORE-SHARED TILE (256 KiB) =================
+  rrect(ctx, 368, 58, 504, 98, 12, sharedPub ? th.amberFill : th.panel, sharedPub ? th.amber : th.panelBorder, sharedPub ? 2.2 : 1.5);
+  drawSel('shared', 368, 58, 504, 98, 15);
+  txt(ctx, 'Shared Tile（核内 4-PE 共享 · ≤ 256 KiB · RowMajor）', 384, 80, sharedPub ? th.amberText : th.ink, 12, 'left', '700');
+  rrect(ctx, 780, 69, 76, 22, 11, sharedPub ? th.green : th.slotFill, sharedPub ? th.green : th.slotBorder, 1.1);
+  txt(ctx, sharedPub ? 'PUBLISHED' : 'IDLE', 818, 80, sharedPub ? '#ffffff' : th.muted, 9.5, 'center', '700', true);
+
   for (let i = 0; i < 4; i++) {
-    const filled = archMode === 'shared' && cyc > 0.25 + i * 0.04;
-    rrect(ctx, 398 + i * 60, 76, 54, 38, 7, filled ? th.peFills[i] : th.slotFill, filled ? th.peColors[i] : th.slotBorder, filled ? 1.8 : 1.1);
-    txt(ctx, `S[${i * 4}..${i * 4 + 3}]`, 425 + i * 60, 95, filled ? th.ink : th.muted, 10, 'center', '700', true);
+    const filled = archMode === 'shared' && cyc > 0.28 + i * 0.03;
+    const sx = 384 + i * 119;
+    rrect(ctx, sx, 102, 110, 40, 7, filled ? th.peFills[i] : th.slotFill, filled ? th.peColors[i] : th.slotBorder, filled ? 1.8 : 1.1);
+    txt(ctx, `S[${i * 4}..${i * 4 + 3}]`, sx + 55, 116, filled ? th.ink : th.muted, 10.4, 'center', '700', true);
+    txt(ctx, `PE${i} quarter`, sx + 55, 132, th.muted, 8.8, 'center', '600', true);
   }
 
-  // Core4 Cluster
-  rrect(ctx, 384, 148, 262, 236, 13, th.panel, th.panelBorder, 1.5);
-  drawSel('pe', 384, 148, 262, 236);
-  txt(ctx, 'Core4 协作域 (4×PE · 各 Local ≤ 64 KiB)', 515, 171, th.ink, 11.8, 'center', '700');
-  const pePos = [
-    { x: 398, y: 192, lbl: 'PE 0 (8)', col: th.peColors[0], fill: th.peFills[0] },
-    { x: 522, y: 192, lbl: 'PE 1 (4)', col: th.peColors[1], fill: th.peFills[1] },
-    { x: 398, y: 288, lbl: 'PE 2 (2)', col: th.peColors[2], fill: th.peFills[2] },
-    { x: 522, y: 288, lbl: 'PE 3 (1)', col: th.peColors[3], fill: th.peFills[3] }
-  ];
-  pePos.forEach((p, idx) => {
-    const active = archMode === 'shared' || idx === 0 || (archMode === 'indexed' && idx < 2);
-    rrect(ctx, p.x, p.y, 110, 80, 10, active ? p.fill : th.slotFill, active ? p.col : th.slotBorder, active ? 1.8 : 1.1);
-    txt(ctx, p.lbl, p.x + 55, p.y + 23, active ? th.ink : th.muted, 11.5, 'center', '700', true);
-    for (let k = 0; k < 4; k++) {
-      const lit = active && ((Math.floor(t * 4) + k) % 4 === idx || cyc > 0.3);
-      rrect(ctx, p.x + 12 + k * 22, p.y + 44, 18, 20, 4, lit ? p.col : th.panel, p.col, 1);
+  // ================= 2C. 4× PE PRIVATE DOMAIN (LOCAL + CUBE + VEC PER PE) =================
+  rrect(ctx, 368, 168, 504, 250, 12, th.panel, th.panelBorder, 1.4);
+  txt(ctx, '4× PE 私有算力域（每 PE 独享 Local ≤ 64 KiB + 独立 CUBE + 独立 VEC/TEPL/SFU）', 620, 186, th.ink, 11, 'center', '700');
+
+  ARCH_PE_CARDS.forEach((p, idx) => {
+    const col = th.peColors[idx];
+    const fill = th.peFills[idx];
+    const primaryActive = archMode === 'shared' || idx === 0 || (archMode === 'indexed' && idx < 2);
+    const spmdDimActive = archMode === 'local' && idx > 0; // PEs 1-3 can run in parallel
+    const cubeHot =
+      (archMode === 'local' && idx === 0 && cyc > 0.38 && cyc < 0.72) ||
+      (archMode === 'shared' && cyc > 0.62);
+    const vecHot = archMode === 'local' && idx === 0 && cyc > 0.38 && cyc < 0.72;
+
+    rrect(
+      ctx, p.x, p.y, p.w, p.h, 10,
+      primaryActive ? fill : th.slotFill,
+      primaryActive ? col : th.slotBorder,
+      primaryActive ? 1.8 : 1.1
+    );
+    drawSel('pe', p.x, p.y, p.w, p.h, 12);
+
+    // PE header row
+    txt(ctx, p.lbl, p.x + 12, p.y + 18, primaryActive ? th.ink : th.muted, 11.4, 'left', '700', true);
+    const badgeTxt =
+      archMode === 'local'
+        ? (idx === 0 ? '示例流 · 4-PE 可并行' : '可独立并行 Local')
+        : (archMode === 'shared' ? '协作发布 / 共享 B' : (idx < 2 ? 'MGATHER_ADD' : '空闲'));
+    txt(ctx, badgeTxt, p.x + p.w - 10, p.y + 18, primaryActive ? th.ink2 : th.muted, 9.2, 'right', '600');
+
+    // Sub-box 1: Local Tile registers (≤ 64 KiB)
+    const lx = p.x + 10, ly = p.y + 34, lw = 72, lh = 54;
+    rrect(ctx, lx, ly, lw, lh, 6, th.panel, primaryActive ? col : th.slotBorder, 1.2);
+    txt(ctx, 'Local ≤64K', lx + lw / 2, ly + 12, primaryActive ? th.ink : th.muted, 8.8, 'center', '700', true);
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 2; c++) {
+        const k = r * 2 + c;
+        const cellLit = primaryActive && ((Math.floor(t * 4) + k) % 4 === idx || cyc > 0.25);
+        rrect(
+          ctx, lx + 11 + c * 26, ly + 22 + r * 14, 22, 11, 2.5,
+          cellLit ? col : (spmdDimActive ? (isDark ? 'rgba(148,163,184,0.16)' : '#e2e8f0') : th.slotFill),
+          primaryActive ? col : th.slotBorder, 0.9
+        );
+      }
+    }
+
+    // Sub-box 2: Per-PE CUBE + FIXP
+    const cx = p.x + 88, cy = p.y + 34, cw = 68, ch = 54;
+    rrect(ctx, cx, cy, cw, ch, 6, cubeHot ? th.violetFill : th.panel, cubeHot ? th.violet : th.slotBorder, cubeHot ? 1.8 : 1.1);
+    drawSel('cube', cx, cy, cw, ch, 8);
+    txt(ctx, `CUBE${idx}`, cx + cw / 2, cy + 12, cubeHot ? th.violetText : th.muted, 9, 'center', '700', true);
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        const wave = cubeHot && ((r + c) === Math.floor(t * 8) % 4);
+        rrect(ctx, cx + 10 + c * 17, cy + 23 + r * 13, 13, 9, 2, wave ? th.violet : th.slotFill, cubeHot ? th.violet : th.slotBorder, 0.9);
+      }
+    }
+
+    // Sub-box 3: Per-PE VEC (TEPL / SFU)
+    const vx = p.x + 162, vy = p.y + 34, vw = 64, vh = 54;
+    rrect(ctx, vx, vy, vw, vh, 6, vecHot ? th.tealFill : th.panel, vecHot ? th.teal : th.slotBorder, vecHot ? 1.8 : 1.1);
+    drawSel('vec', vx, vy, vw, vh, 8);
+    txt(ctx, `VEC${idx}`, vx + vw / 2, vy + 12, vecHot ? th.tealText : th.muted, 9, 'center', '700', true);
+    for (let i = 0; i < 3; i++) {
+      const bw = vecHot ? 14 + Math.abs(Math.sin(t * 6 + i)) * 34 : 18 + i * 9;
+      rrect(ctx, vx + 8, vy + 23 + i * 9, bw, 6, 2, vecHot ? th.teal : th.slotBorder, vecHot ? th.teal : th.slotBorder, 0.8);
     }
   });
 
-  // CUBE Engine
-  const cubeHot = (archMode === 'local' && cyc > 0.45 && cyc < 0.78) || (archMode === 'shared' && cyc > 0.62);
-  rrect(ctx, 686, 34, 194, 158, 13, cubeHot ? th.violetFill : th.panel, cubeHot ? th.violet : th.panelBorder, cubeHot ? 2.2 : 1.5);
-  drawSel('cube', 686, 34, 194, 158);
-  txt(ctx, 'CUBE + FIXP 引擎', 783, 58, th.violetText, 13, 'center', '700');
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
-    const wave = cubeHot && ((r + c) === Math.floor(t * 7) % 6);
-    rrect(ctx, 710 + c * 37, 80 + r * 28, 30, 21, 5, wave ? th.violet : th.slotFill, th.violet, 1.1);
-  }
-  txt(ctx, 'TMATMUL* / TGEMV* / Fixp', 783, 174, th.violetText, 10.2, 'center', '600', true);
-
-  // TEPL Engine
-  const vecHot = (archMode === 'local' && cyc > 0.45 && cyc < 0.78);
-  rrect(ctx, 686, 214, 194, 158, 13, vecHot ? th.tealFill : th.panel, vecHot ? th.teal : th.panelBorder, vecHot ? 2.2 : 1.5);
-  drawSel('vec', 686, 214, 194, 158);
-  txt(ctx, 'TEPL / SFU 重排', 783, 238, th.tealText, 13, 'center', '700');
-  for (let i = 0; i < 4; i++) {
-    const barW = vecHot ? 36 + Math.abs(Math.sin(t * 5 + i)) * 110 : 48 + i * 18;
-    rrect(ctx, 706, 260 + i * 22, barW, 14, 4, th.teal, th.teal, 1);
-  }
-  txt(ctx, 'TCI / TPACK / TUNPACK / TLEA', 783, 354, th.tealText, 9.8, 'center', '600', true);
-
-  // Subtle click hint
-  txt(ctx, '提示：点击任意模块查看契约', 783, 396, th.muted, 10.5, 'center', '500');
-
-  // Flying Packets by Mode
+  // ================= 3. FLYING DATA PACKETS BY MODE =================
   if (archMode === 'local') {
-    if (cyc < 0.35) {
-      const p = cyc / 0.35;
-      drawPacket(ctx, { x: 182, y: 138 }, { x: 202, y: 138 }, { x: 222, y: 164 }, p, th.blue, 'TLOAD');
-      drawPacket(ctx, { x: 344, y: 190 }, { x: 370, y: 190 }, { x: 398, y: 224 }, Math.max(0, p - 0.15) / 0.85, th.blue, 'f32[3×4]');
+    const pe0LocalLeft = { x: 388, y: 263 };
+    const pe0LocalRight = { x: 460, y: 263 };
+    const pe0CubeIn = { x: 466, y: 256 };
+    const pe0VecIn = { x: 540, y: 274 };
+
+    if (cyc < 0.36) {
+      // GM (partition_view 2D) -> TLSU corridor -> PE0 Local
+      const p = cyc / 0.36;
+      drawArchSegmentPacket(
+        ctx,
+        [{ x: 172, y: 104 }, { x: 252, y: 214 }, { x: 316, y: 214 }, pe0LocalLeft],
+        p, th.blue, p < 0.45 ? 'TLOAD' : 'f32[3×4]', -19
+      );
     } else if (cyc < 0.72) {
-      const p = (cyc - 0.35) / 0.37;
-      drawPacket(ctx, { x: 508, y: 215 }, { x: 616, y: 150 }, { x: 686, y: 112 }, p, th.violet, 'A×B');
-      drawPacket(ctx, { x: 508, y: 242 }, { x: 612, y: 276 }, { x: 686, y: 292 }, p, th.teal, 'TUNPACK');
-      drawRipple(ctx, 783, 112, p, th.violet);
+      // Inside PE0: Local -> CUBE0 & VEC0 (zero copy, same Local register!)
+      const p = (cyc - 0.36) / 0.36;
+      drawArchSegmentPacket(ctx, [pe0LocalRight, { x: 478, y: 244 }, { x: 500, y: 256 }], p, th.violet, 'A×B', -18);
+      drawArchSegmentPacket(ctx, [{ x: 460, y: 280 }, { x: 515, y: 298 }, { x: 572, y: 276 }], p, th.teal, 'TUNPACK', 18);
+      drawRipple(ctx, 500, 261, p, th.violet);
+      drawRipple(ctx, 572, 261, p, th.teal);
     } else {
+      // PE0 Local -> TLSU corridor -> GM (partition_view Out)
       const p = (cyc - 0.72) / 0.28;
-      drawPacket(ctx, { x: 398, y: 242 }, { x: 288, y: 312 }, { x: 182, y: 246 }, p, th.green, 'TSTORE');
-      drawRipple(ctx, 152, 246, p, th.green);
+      drawArchSegmentPacket(
+        ctx,
+        [pe0LocalLeft, { x: 316, y: 266 }, { x: 252, y: 266 }, { x: 172, y: 266 }],
+        p, th.green, 'TSTORE', -19
+      );
+      drawRipple(ctx, 172, 266, p, th.green);
     }
   } else if (archMode === 'shared') {
-    if (cyc < 0.45) {
-      const p = cyc / 0.45;
-      pePos.forEach((pe, i) => {
-        drawPacket(ctx, { x: pe.x + 55, y: pe.y }, { x: 425 + i * 60, y: 140 }, { x: 425 + i * 60, y: 114 }, p, pe.col, `C${i * 4}`);
+    if (cyc < 0.44) {
+      // 4 PEs assemble C0/C4/C8/C12 from each PE's Local into Shared Tile quarters
+      const p = cyc / 0.44;
+      ARCH_PE_CARDS.forEach((pe, i) => {
+        const src = { x: pe.x + 46, y: pe.y + 34 };
+        const dst = { x: 384 + i * 119 + 55, y: 142 };
+        const mid = { x: (src.x + dst.x) / 2, y: i < 2 ? 172 : 210 };
+        drawArchSegmentPacket(ctx, [src, mid, dst], p, th.peColors[i], `C${i * 4}`, i < 2 ? -18 : 18);
       });
-    } else if (cyc < 0.65) {
-      const p = (cyc - 0.45) / 0.20;
-      drawRipple(ctx, 515, 76, p, th.amber);
-      drawRipple(ctx, 515, 76, Math.max(0, p - 0.3), th.green);
+    } else if (cyc < 0.62) {
+      // PUBLISHED broadcast ripple on Shared Tile
+      const p = (cyc - 0.44) / 0.18;
+      drawRipple(ctx, 620, 108, p, th.amber);
+      drawRipple(ctx, 620, 108, Math.max(0, p - 0.28), th.green);
     } else {
-      const p = (cyc - 0.65) / 0.35;
-      drawPacket(ctx, { x: 646, y: 76 }, { x: 666, y: 76 }, { x: 686, y: 96 }, p, th.amber, 'Shared B');
-      pePos.forEach((pe, i) => {
-        drawPacket(ctx, { x: 425 + i * 60, y: 114 }, { x: pe.x + 55, y: 148 }, { x: pe.x + 55, y: pe.y + 10 }, p, th.green, i === 0 ? 'TMOV<15>' : '');
+      // Published Shared B fans out directly into ALL 4 PEs' CUBE engines!
+      const p = (cyc - 0.62) / 0.38;
+      ARCH_PE_CARDS.forEach((pe, i) => {
+        const src = { x: 384 + i * 119 + 55, y: 142 };
+        const dst = { x: pe.x + 122, y: pe.y + 52 }; // directly into CUBE_i
+        const mid = { x: (src.x + dst.x) / 2, y: pe.y - 8 };
+        drawPacket(ctx, src, mid, dst, p, th.amber, i === 0 ? 'Shared B → 4×CUBE' : '');
       });
     }
   } else {
-    if (cyc < 0.5) {
-      const p = cyc / 0.5;
-      drawPacket(ctx, { x: 398, y: 224 }, { x: 288, y: 150 }, { x: 170, y: 155 }, p, th.amber, '+8B, +5');
-      drawPacket(ctx, { x: 522, y: 224 }, { x: 326, y: 310 }, { x: 170, y: 294 }, p, th.rose, '+20B, +3');
-    } else {
-      const p = (cyc - 0.5) / 0.5;
-      drawRipple(ctx, 170, 155, p, th.blue);
-      drawPacket(ctx, { x: 170, y: 155 }, { x: 288, y: 192 }, { x: 398, y: 224 }, p, th.green, 'old=10');
-      drawPacket(ctx, { x: 170, y: 294 }, { x: 326, y: 262 }, { x: 522, y: 224 }, p, th.green, 'old=15');
+    // INDEXED MGATHER_ADD: BOTH PE0 (+8B, +5) and PE1 (+8B, +3) go strictly THROUGH TLSU corridor to GM 0x+08B!
+    const gm08 = { x: 172, y: 158 };
+    const tlsuUpIn = { x: 326, y: 214 };
+    const tlsuUpOut = { x: 244, y: 214 };
+    const tlsuDnIn = { x: 326, y: 268 };
+    const tlsuDnOut = { x: 244, y: 268 };
+    const pe0Pt = { x: 424, y: 263 };
+    const pe1Pt = { x: 672, y: 288 };
+    const gutterR = { x: 642, y: 305 };
+    const gutterL = { x: 368, y: 305 };
+
+    // PE0 request: cyc 0.00 -> 0.36 (+8B, +5) via TLSU upper lane -> GM 0x+08B (10->15)
+    if (cyc < 0.36) {
+      drawArchSegmentPacket(ctx, [pe0Pt, tlsuUpIn, tlsuUpOut, gm08], cyc / 0.36, th.amber, 'PE0: +8B, +5', -19);
+    }
+    // PE1 request (staggered): cyc 0.14 -> 0.50 (+8B, +3) via inter-row gutter & TLSU lower lane -> GM 0x+08B (15->18)
+    if (cyc >= 0.14 && cyc < 0.50) {
+      drawArchSegmentPacket(ctx, [pe1Pt, gutterR, gutterL, tlsuDnIn, tlsuDnOut, gm08], (cyc - 0.14) / 0.36, th.rose, 'PE1: +8B, +3', 19);
+    }
+    if (cyc >= 0.34 && cyc < 0.56) {
+      drawRipple(ctx, gm08.x, gm08.y, (cyc - 0.34) / 0.22, th.amber);
+    }
+    if (cyc >= 0.48 && cyc < 0.70) {
+      drawRipple(ctx, gm08.x, gm08.y, (cyc - 0.48) / 0.22, th.rose);
+    }
+    // PE0 response: cyc 0.42 -> 0.78 (old=10) via TLSU upper lane -> PE0 Local
+    if (cyc >= 0.42 && cyc < 0.78) {
+      drawArchSegmentPacket(ctx, [gm08, tlsuUpOut, tlsuUpIn, pe0Pt], (cyc - 0.42) / 0.36, th.green, 'old = 10', -19);
+    }
+    // PE1 response (staggered): cyc 0.58 -> 0.96 (old=15) via TLSU lower lane & inter-row gutter -> PE1 Local
+    if (cyc >= 0.58 && cyc < 0.96) {
+      drawArchSegmentPacket(ctx, [gm08, tlsuDnOut, tlsuDnIn, gutterL, gutterR, pe1Pt], (cyc - 0.58) / 0.38, th.green, 'old = 15', 19);
     }
   }
 });
@@ -4234,8 +4444,8 @@ visObs.observe(archC.el);
 
 function hitTestArch(e) {
   const rect = archC.el.getBoundingClientRect();
-  const x = (e.clientX - rect.left) * (900 / rect.width);
-  const y = (e.clientY - rect.top) * (410 / rect.height);
+  const x = (e.clientX - rect.left) * (ARCH_W / rect.width);
+  const y = (e.clientY - rect.top) * (ARCH_H / rect.height);
   return archHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
 }
 archC.el.addEventListener('mousemove', e => {
@@ -4248,7 +4458,7 @@ archC.el.addEventListener('click', e => {
   const h = hitTestArch(e);
   if (h) {
     archSelected = h.id;
-    document.getElementById('archInfo').innerHTML = h.info;
+    document.getElementById('archInfo').innerHTML = archInfoMap[h.id] || archModeInfo[archMode];
     redrawAllCanvases();
   }
 });
