@@ -713,6 +713,61 @@ canvas.sim.clickable { cursor: pointer; }
 .callout ul { margin: 4px 0 0; padding-left: 18px; }
 .callout li + li { margin-top: 4px; }
 
+/* Structured spec boxes & retired-op chips */
+.spec-box {
+  padding: 15px 16px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.spec-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.spec-box-title {
+  font-size: 13.8px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.spec-box p {
+  margin: 0;
+  font-size: 13.1px;
+  line-height: 1.68;
+  color: var(--ink-2);
+}
+.subsec-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 18px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.retired-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.retired-chip {
+  font-family: var(--mono);
+  font-size: 11.2px;
+  font-weight: 600;
+  padding: 1.5px 6.5px;
+  border-radius: 5px;
+  background: var(--rose-soft);
+  color: var(--rose);
+  border: 1px solid var(--rose-bd);
+  white-space: nowrap;
+}
+
 /* Pill badges */
 .pill {
   display: inline-flex; align-items: center; gap: 4px;
@@ -1568,7 +1623,7 @@ input[type="range"] {
         </div>
         <div class="kpi-cell">
           <div class="kpi-val">64 / 256 KiB</div>
-          <div class="kpi-label">Local / Shared 类型静态容量上限</div>
+          <div class="kpi-label">单 Tile 上限（Local / Shared）；每 PE 寄存器池 256 KiB</div>
         </div>
         <div class="kpi-cell">
           <div class="kpi-val">L0 → L5</div>
@@ -1584,7 +1639,7 @@ input[type="range"] {
         <h2>硬件视角：Linx Core4 动态数据流与 Ascend 架构对比</h2>
       </div>
       <p class="chapter-intro">
-        Linx 采用<strong>融合超标量（BlockISA）+ 4-PE 协作（Core4）</strong>设计，前端 Tile IR 绝不规划物理片上地址，也不把矩阵角色写死在类型里。下方交互图解实时呈现数据在 GM、TLSU、Shared（256 KiB）、4×PE Local（各 64 KiB）与 CUBE / TEPL 引擎间的流转路径。
+        Linx 采用<strong>融合超标量（BlockISA）+ 4-PE 协作（Core4）</strong>设计，前端 Tile IR 绝不规划物理片上地址，也不把矩阵角色写死在类型里。下方交互图解实时呈现数据在 GM、TLSU、Shared（单 Tile ≤ 256 KiB）、4×PE Local（单 Tile ≤ 64 KiB，每 PE 物理寄存器总池 256 KiB）与 CUBE / TEPL 引擎间的流转路径。
       </p>
 
       <div class="card">
@@ -1611,7 +1666,7 @@ input[type="range"] {
           <canvas id="cArch" class="sim clickable" width="900" height="450"></canvas>
         </div>
         <div class="info-panel" id="archInfo">
-          <strong>当前模式：PE Local 独立计算流（以 PE0 为例，4-PE 可并行）</strong> — <code>TLOAD</code> 经核内共享 TLSU 将 GM 矩形载入 PE 私有 Local（≤ 64 KiB），直接驱动本 PE 独立的 <code>CUBE</code> 与 <code>VEC (TEPL/SFU)</code> 完成计算，再经 TLSU <code>TSTORE</code> 写回 GM；核内 <code>Shared Tile</code> 保持空闲。点击画布任意模块查看硬件契约。
+          <strong>当前模式：PE Local 独立计算流（以 PE0 为例，4-PE 可并行）</strong> — <code>TLOAD</code> 经核内共享 TLSU 将 GM 矩形载入 PE 私有 Local（单 Tile ≤ 64 KiB，每 PE 物理寄存器池 256 KiB），直接驱动本 PE 独立的 <code>CUBE</code> 与 <code>VEC (TEPL/SFU)</code> 完成计算，再经 TLSU <code>TSTORE</code> 写回 GM；核内 <code>Shared Tile</code> 保持空闲。点击画布任意模块查看硬件契约。
         </div>
       </div>
 
@@ -1652,7 +1707,7 @@ input[type="range"] {
               <tr>
                 <td><strong>同步与协作</strong></td>
                 <td>Ascend pipe / flag / barrier</td>
-                <td class="col-highlight">以 Core4 <code>pe_mask</code> 与 Shared 发布态（<code>Published</code>）表达可见性</td>
+                <td class="col-highlight">核内靠 bundle 保序 + Core4 <code>pe_mask</code> / Shared <code>Published</code>；核级 4-PE 汇合用 <code>SYNC.CORE</code>，GM 跨核交接遵循 <code>PTO-RC</code> 弱序模型</td>
               </tr>
               <tr>
                 <td><strong>GM 描述符</strong></td>
@@ -1662,6 +1717,45 @@ input[type="range"] {
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div class="card" id="sec1-sync">
+        <div class="card-head" style="margin-bottom:8px">
+          <h3>同步与内存序的三层边界（并非绝对“无同步”）</h3>
+          <span class="pill pill-blue">Bundle × SYNC.CORE × PTO-RC</span>
+        </div>
+        <p class="card-sub">Linx 仅消除了 Ascend 式的核内管道标志位（<code>set_flag</code> / <code>wait_flag</code>），但在核级 4-PE 汇合与跨核 GM 交接上仍有明确硬件同步与内存序契约。</p>
+        <div class="grid-3">
+          <div class="spec-box">
+            <div class="spec-box-head">
+              <span class="spec-box-title">① 核内 Tile 依赖</span>
+              <span class="pill pill-green">Bundle 硬件保序</span>
+            </div>
+            <p>核内 Local / Shared 的 RAW 与 WAW 依赖由硬件 bundle 提交顺序与 Tile 重命名自动保证，无需 <code>set_flag</code> / <code>wait_flag</code>；4-PE 协作可见性由 <code>pe_mask</code> 与 Shared <code>Published</code> 发布态表达。</p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-head">
+              <span class="spec-box-title">② 核级 4-PE 汇合</span>
+              <span class="pill pill-blue">SYNC.CORE</span>
+            </div>
+            <p><code>BSTART.SYS FALL / sync.core / BSTOP</code> 提供固定 4 参与方（强制 PE0..PE3 全员，不受 <code>pe_mask</code> 影响）核内 rendezvous 与 GM 内存序边界，<strong>并非任意子集 barrier</strong>；单函数 kernel 启动/收尾由 runtime 封装。</p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-head">
+              <span class="spec-box-title">③ GM 访存弱序</span>
+              <span class="pill pill-amber">PTO-RC</span>
+            </div>
+            <p>GM 访存遵循 PTO-RC 弱序模型：跨核 / 跨 agent 交接需显式 acquire / release 或 <code>FENCE.D / FENCE.I</code>（relaxed atomic 不构成全局屏障）。当前单核直链 <code>pto.linx</code> profile 尚未暴露跨核 fence / sync op。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" id="sec1-route">
+        <div class="callout-title">IR 路线定位说明：独立 <code>pto.linx.*</code> 85-Op 编译链 vs 共享 <code>pto.*</code> 草案路线</div>
+        <ul>
+          <li><strong>本指南对应已落地的独立 <code>pto.linx.*</code> 编译链</strong>：使用独立命名空间 <code>mlir::pto::linx</code>、<code>!pto.linx.*</code> 类型与 85 个专属 op（如 <code>pto.linx.tload.shared</code>、<code>pto.linx.writer_core4</code>、<code>pto.linx.tmov</code>、<code>pto.linx.mgather.*</code>、<code>pto.linx.timg2col</code>）；Shared Tile 采用显式 SSA 值语义，<strong>不绑定物理 <code>slot=0..63</code></strong>。</li>
+          <li><strong>另有一套并行的共享 <code>pto.*</code> 目标分叉草案</strong>（见 <code>linx-tile-ir-architecture</code> / <code>linx-tile-ir-manual</code>）：复用通用 <code>pto.*</code> 方言并挂 <code>pto.target_arch = "linx"</code>，采用 <code>pto.tmov_l2s{insert/publish}</code>、<code>pto.tmov_s2l{broadcast/extract}</code>、显式 <code>slot=0..63</code>、<code>pto.assemble_view</code> 与 <code>pto.get_thread_idx</code>。阅读多份文档时请注意区分两条路线，勿混淆 op 名称与槽位契约。</li>
+        </ul>
       </div>
     </section>
 
@@ -1815,7 +1909,7 @@ input[type="range"] {
               <tr>
                 <td><div class="type-name-cell"><strong>TileBuf</strong> <span class="pill pill-blue">片上存储</span></div></td>
                 <td><div class="type-syntax">!pto.linx.tile_buf&lt;loc, RxCxT [, valid=VRxVC] [, blayout=L]&gt;</div></td>
-                <td><code>0 &lt; valid ≤ physical</code>；<strong>Local 类型上限 64 KiB，Shared 上限 256 KiB</strong>；不编码矩阵角色</td>
+                <td><code>0 &lt; valid ≤ physical</code>；<strong>单块 Local 上限 64 KiB（<code>B.IOT</code> SizeCode 1..10），单块 Shared 上限 256 KiB（<code>B.IOS</code> SizeCode 1..12）</strong>；不编码矩阵角色</td>
                 <td><code>pto::Tile&lt;...&gt;</code><br/><code>pto::SharedTile&lt;...&gt;</code></td>
               </tr>
               <tr>
@@ -1859,6 +1953,106 @@ input[type="range"] {
                 <td><div class="type-syntax">!pto.linx.indexed_byte_range</div></td>
                 <td><strong>闭区间 <code>[min, max]</code></strong>（两端均包含），约束访问<strong>起始字节偏移</strong>（<code>[0, 0]</code> 允许基址对齐 f32）</td>
                 <td><code>pto::IndexedByteRange{min, max}</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn" style="margin:14px 0 0">
+          <div class="callout-title">容量口径说明：单 Tile 上限（64 / 256 KiB）vs 每 PE 物理寄存器总池（256 KiB）与头文件差异</div>
+          <ul>
+            <li><strong>物理总池 vs 单块 Tile</strong>：Core4 每个 PE 私有 Local 物理寄存器总池（<code>cell.tile_reg_size</code>）为 <strong>256 KiB</strong>（4 PE 合计 1 MiB）；而单条 <code>B.IOT</code> 指令绑定的<strong>单块 Local Tile</strong> 上限是 <strong>64 KiB</strong>（<code>SizeCode 1..10</code>），单条 <code>B.IOS</code> 绑定的<strong>单块 Shared Tile</strong> 上限是 <strong>256 KiB</strong>（<code>SizeCode 1..12</code>）。</li>
+            <li><strong>为何部分头文件/手册写 Local 256 KiB</strong>：<code>Linx-TileOP-API</code> 在 <code>pto_tile.hpp</code> 中将 C++ 模板 <code>IsValidActiveSize</code> 放宽至 256 KiB（同时供 <code>SharedTile&lt;LocalTile&gt;</code> 复用）；但同一 SDK 内的 <code>TCVT</code>（<code>m16</code>/<code>m32</code>）、<code>Local B.SUBVIEW</code> 与 <code>TileArray</code> 仍锁死在 ≤ 64 KiB。</li>
+            <li><strong>本编译链口径</strong>：权威硬件模拟器 <code>gfrun</code>（<code>SuperScalarModel</code> <code>DecodeCanonicalBIOTForm</code>）对 <code>sizeCode &gt; 10</code> 的 Local <code>B.IOT</code> 直接判架构非法（<code>bIsIllegal</code>）；因此 <code>pto.linx</code> 前端校验统一将单块 Local 上限锚定为 64 KiB，确保前端通过即合法落盘。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" id="sec3-model">
+        <div class="card-head" style="margin-bottom:8px">
+          <h3>PTO-C 进阶编程模型与 Ascend 迁移避坑</h3>
+          <span class="pill pill-violet">三轴正交 · InternalAcc · 已退役 Op</span>
+        </div>
+        <p class="card-sub">补齐 PTO-C 规范中与前端 IR 直接相关的三块核心概念，帮助从 Ascend（A2/A3/A5）迁移到 Linx 的开发者快速避坑。</p>
+
+        <div class="subsec-label">1. 三轴正交控制模型与 Element-if 隐式掩码 <span class="pill pill-slate">PE_MASK × valid region × ExecutionMask</span></div>
+        <div class="grid-3">
+          <div class="spec-box">
+            <div class="spec-box-head">
+              <span class="spec-box-title">轴 1 · PE 级参与</span>
+              <span class="pill pill-blue">PE_MASK</span>
+            </div>
+            <p>4-bit 选择参与本条 bundle 的 PE（合法集合 <code>{0,1,2,4,8,12,14,15}</code>，<code>0</code> 为严格空操作），控制哪些 PE 执行指令或参与 Shared 发布。</p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-head">
+              <span class="spec-box-title">轴 2 · 逻辑矩形边界</span>
+              <span class="pill pill-green">valid region</span>
+            </div>
+            <p><code>valid=VRxVC</code> 框定 Tile 有效逻辑区域，独立于 128B CELL 物理容量；有效区外的 padding 不参与逻辑算术与搬运。</p>
+          </div>
+          <div class="spec-box">
+            <div class="spec-box-head">
+              <span class="spec-box-title">轴 3 · 元素级隐式谓词</span>
+              <span class="pill pill-violet">ExecutionMask</span>
+            </div>
+            <p>PTO-C 通过 <code>TPARTELEMENT</code> + <code>#pragma pto element for</code> 生成 <code>MERGE / ZERO</code> 逐元素执行掩码；仅限 Local CUBE <code>m16</code>/<code>m32</code>，<strong>禁 RowMajor 与全部归约</strong>。</p>
+          </div>
+        </div>
+        <div class="info-panel" style="margin-top:10px">
+          <strong>显式 <code>PredicateRef</code> 与隐式 <code>ExecutionMask</code> 无互通桥</strong>：三轴彼此正交，且 Element-if 隐式掩码与显式 <code>!pto.linx.predicate_ref</code>（<code>PredicateCell</code>，供 <code>mgather</code> / <code>mscatter</code> / 谓词原子写回使用）是两套独立机制，不能互相转换。当前 <code>pto.linx</code> IR 仅接入显式 <code>PredicateRef</code>，尚未暴露 <code>#pragma pto element for</code> 隐式掩码。
+        </div>
+
+        <div class="subsec-label">2. <code>InternalAcc</code> 透明累加器缓存 <span class="pill pill-amber">PTO-ISA 0.58.6 · CCTRL[1:0]</span></div>
+        <div class="info-panel" style="margin-top:0">
+          <strong>语义完全透明的 K 链驻留优化</strong>：每个 CUBE 内部配有 32 KiB <code>internalACC</code> 累加驻留池（Core4 4-PE 共 128 KiB），PTO-C 可通过 <code>B.DATR</code> 的 <code>CCTRL[1:0]</code>（<code>opt.acc_hint()</code> / <code>opt.raw_acc()</code>）提示中间累加和沿 K 链驻留片内。<strong>架构契约保证透明性</strong>：是否命中或驻留绝不改变数值结果，也不改变显式累加输入 <code>C</code> 与输出 <code>D</code> 的 Tile 生命周期规则（当前 <code>pto.linx</code> 尚未暴露该性能 hint，不影响矩阵算子正确性）。
+        </div>
+
+        <div class="subsec-label">3. Ascend → Linx 迁移避坑：PTO-ISA 0.58.7 已退役 / 拒绝 Op 清单 <span class="pill pill-rose">33 deleted + 4 rejected</span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:18%">类别</th>
+                <th style="width:46%">已退役 / 拒绝名称（调用将编译失败）</th>
+                <th style="width:36%">Linx 正统替代方式</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>切片、拼接与布局重排</strong></td>
+                <td>
+                  <div class="retired-chips">
+                    <span class="retired-chip">TCONCAT</span><span class="retired-chip">TEXTRACT</span><span class="retired-chip">TINSERT</span><span class="retired-chip">TRESHAPE</span><span class="retired-chip">TTRANS</span><span class="retired-chip">TFILLPAD</span><span class="retired-chip">TINTERLEAVE</span><span class="retired-chip">TDEINTERLEAVE</span><span class="retired-chip">TGATHERB</span>
+                  </div>
+                </td>
+                <td>改用 <code>TileReader</code> / <code>TileWriter</code>（128B CELL 借用组装）、<code>tload.cube pad=...</code>、<code>tpermute</code> / <code>tshuf</code> / <code>tpack</code> / <code>tunpack</code>、<code>reinterpret_tile</code></td>
+              </tr>
+              <tr>
+                <td><strong>量化、直方图与排序</strong></td>
+                <td>
+                  <div class="retired-chips">
+                    <span class="retired-chip">TQUANT</span><span class="retired-chip">TDEQUANT</span><span class="retired-chip">THISTOGRAM</span><span class="retired-chip">TSORT</span><span class="retired-chip">TSORT32</span><span class="retired-chip">TMRGSORT</span><span class="retired-chip">ACCCVT</span>
+                  </div>
+                </td>
+                <td>量化/反量化改用 <code>TCVT</code>（含 FP8/FP4/E8M0 舍入）与矩阵 <code>Fixp</code> 随路量化；排序与直方图已移出 Linx active catalog</td>
+              </tr>
+              <tr>
+                <td><strong>旧算术、激活与分区 Op</strong></td>
+                <td>
+                  <div class="retired-chips">
+                    <span class="retired-chip">TADDC</span><span class="retired-chip">TADDSC</span><span class="retired-chip">TAXPY</span><span class="retired-chip">TFMOD</span><span class="retired-chip">TFMODS</span><span class="retired-chip">TLRELU</span><span class="retired-chip">TPRELU</span><span class="retired-chip">TPARTADD</span><span class="retired-chip">TPARTMAX</span><span class="retired-chip">TPARTMIN</span><span class="retired-chip">TPARTMUL</span><span class="retired-chip">TPARTARGMAX</span><span class="retired-chip">TPARTARGMIN</span>
+                  </div>
+                </td>
+                <td>以基础 <code>TADD</code> / <code>TMUL</code> / <code>TFMA</code> / <code>TRELU</code> / <code>TREM</code> 与 <code>valid region</code> / <code>Fixp</code> 融合后处理组合表达</td>
+              </tr>
+              <tr>
+                <td><strong>旧生命周期与明确拒绝项</strong></td>
+                <td>
+                  <div class="retired-chips">
+                    <span class="retired-chip">TALLOC</span><span class="retired-chip">TFREE</span><span class="retired-chip">TPUSH</span><span class="retired-chip">TPOP</span><span class="retired-chip">TPOW</span><span class="retired-chip">TPOWS</span><span class="retired-chip">TEXRACT</span><span class="retired-chip">TFILL/TEXPANDS</span>
+                  </div>
+                </td>
+                <td>Tile 存储改由 <code>alloc_tile</code>（SSA 局部变量）交由 Linx LLVM 分配；幂运算改用 <code>TLOG</code> + <code>TMUL</code> + <code>TEXP</code> 等价组合</td>
               </tr>
             </tbody>
           </table>
@@ -4081,11 +4275,11 @@ const ARCH_PE_CARDS = [
 const archInfoMap = {
   gm: '<strong>Global Memory（核外外部内存）</strong>：位于 Core4 核外；二维 <code>partition_tensor_view</code> 携带运行时元素 <code>stride</code>（校验 <code>rows/cols ∈ i32</code> 与总字节跨度不溢出 <code>i64</code>），一维连续 <code>weight_view&lt;N,T&gt;</code> 仅传裸指针不带 stride。',
   tlsu: '<strong>核内共享 TLSU 搬运引擎（4-PE 共用前端）</strong>：所有 Tile 级 GM 访存（<code>TLOAD</code> / <code>TSTORE</code> / <code>TPREFETCH</code> / <code>TIMG2COL</code> / <code>TSTORE_ATOMIC_*</code> / 闭区间 <code>MGATHER*</code> &amp; <code>MSCATTER*</code>）及片内 <code>TMOV_L2S/S2L</code>、<code>GMOV</code> 均经由 TLSU 完成，不存在绕开 TLSU 的 Tile 直连路径。',
-  shared: '<strong>Shared Tile（核内 4-PE 共享 · ≤ 256 KiB · RowMajor）</strong>：位于单个 PE 之外、Core4 核之内；须经整块单 PE 发布或 <code>writer_core4</code> 全 CELL 组装 <code>finish</code> 进入 <code>PUBLISHED</code> 后，才可供 4 个 PE 读取或直接喂给 4 套 CUBE 做协作矩阵乘。',
-  cube: '<strong>4× CUBE + FIXP 引擎（每 PE 独享一套）</strong>：每个 PE 均配有独立 CUBE 矩阵引擎（4-PE 共 4 套），执行 12 个 <code>TMATMUL*</code> / <code>TGEMV*</code> 变体，融合 PreQuant / ReLU / CScale / RowMax / GroupMax；协作矩阵乘时 4 套 CUBE 可同时消费核内同一份 <code>Shared B</code>。',
+  shared: '<strong>Shared Tile（核内 4-PE 共享 · 单 Tile ≤ 256 KiB · RowMajor）</strong>：位于单个 PE 之外、Core4 核之内（<code>B.IOS</code> SizeCode 1..12）；须经整块单 PE 发布或 <code>writer_core4</code> 全 CELL 组装 <code>finish</code> 进入 <code>PUBLISHED</code> 后，才可供 4 个 PE 读取或直接喂给 4 套 CUBE 做协作矩阵乘。',
+  cube: '<strong>4× CUBE + FIXP 引擎（每 PE 独享一套 · 含 32 KiB InternalAcc）</strong>：每个 PE 均配有独立 CUBE 矩阵引擎（4-PE 共 4 套，各自含 32 KiB 透明累加驻留池），执行 12 个 <code>TMATMUL*</code> / <code>TGEMV*</code> 变体，融合 PreQuant / ReLU / CScale / RowMax / GroupMax；协作矩阵乘时 4 套 CUBE 可同时消费核内同一份 <code>Shared B</code>。',
   vec: '<strong>4× VEC (TEPL / SFU) 引擎（每 PE 独享一套）</strong>：每个 PE 均配有独立向量与特殊功能单元（4-PE 共 4 套），执行逐元素（<code>TEPL</code>）、归约广播（<code>SFU</code>）及 <code>TCI*</code> / <code>TLEA</code> / <code>TPACK</code> / <code>TUNPACK</code> / <code>TPERMUTE</code> / <code>TSHUF</code> 重排，与 CUBE 共用本 PE 的 Local 寄存器。',
-  pe: '<strong>4× PE 私有 Local 域（每 PE Local ≤ 64 KiB）</strong>：4 个 PE 各有独立 PC、私有 Local Tile 寄存器、独立 CUBE 与 VEC；<code>pe_mask</code> 4 位选择参与 PE（PE0=8, PE1=4, PE2=2, PE3=1），合法集合 <code>{0, 1, 2, 4, 8, 12, 14, 15}</code>。',
-  core4: '<strong>Linx Core4 单核边界</strong>：1 个 Linx 核内包含共享 TLSU、共享 Shared Tile（≤ 256 KiB）与 4 个同构 PE（每 PE 独享 Local ≤ 64 KiB + 独立 CUBE + 独立 VEC/TEPL/SFU）；仅 Global Memory 位于核外。'
+  pe: '<strong>4× PE 私有 Local 域（每 PE 物理池 256 KiB · 单 Tile ≤ 64 KiB）</strong>：4 个 PE 各有独立 PC、256 KiB Local CellReg 寄存器池（单块 <code>B.IOT</code> Tile 上限 64 KiB，SizeCode 1..10）、独立 CUBE 与 VEC；<code>pe_mask</code> 4 位选择参与 PE（PE0=8, PE1=4, PE2=2, PE3=1），合法集合 <code>{0, 1, 2, 4, 8, 12, 14, 15}</code>。',
+  core4: '<strong>Linx Core4 单核边界</strong>：1 个 Linx 核内包含共享 TLSU、共享 Shared Tile（单 Tile ≤ 256 KiB）与 4 个同构 PE（每 PE 物理 Local 池 256 KiB / 单 Tile ≤ 64 KiB + 独立 CUBE + 独立 VEC/TEPL/SFU）；核级 4-PE 汇合用 <code>SYNC.CORE</code>，仅 Global Memory 位于核外（遵循 PTO-RC 弱序）。'
 };
 
 // Hit boxes ordered from finest sub-module to coarsest enclosing frame
@@ -4100,8 +4294,8 @@ const archHits = [
 ];
 
 const archModeInfo = {
-  local: '<strong>当前模式：PE Local 独立计算流（以 PE0 为例，4-PE 可并行）</strong> — <code>TLOAD</code> 经核内共享 TLSU 将 GM 矩形载入 PE 私有 Local（≤ 64 KiB），直接驱动本 PE 独立的 <code>CUBE</code> 与 <code>VEC (TEPL/SFU)</code> 完成计算，再经 TLSU <code>TSTORE</code> 写回 GM；核内 <code>Shared Tile</code> 保持空闲。点击画布任意模块查看硬件契约。',
-  shared: '<strong>当前模式：4-PE Core4 Shared 发布与广播</strong> — 4 个 PE 并行将各自 Local 的 C32 条带（<code>C0/C4/C8/C12</code>）组装进核内共享 <code>Shared Tile</code>（≤ 256 KiB），写满触发 <code>PUBLISHED</code> 后，直接广播喂给 4 个 PE 各自的 <code>CUBE</code> 引擎并行算协作矩阵乘。',
+  local: '<strong>当前模式：PE Local 独立计算流（以 PE0 为例，4-PE 可并行）</strong> — <code>TLOAD</code> 经核内共享 TLSU 将 GM 矩形载入 PE 私有 Local（单 Tile ≤ 64 KiB，每 PE 物理池 256 KiB），直接驱动本 PE 独立的 <code>CUBE</code> 与 <code>VEC (TEPL/SFU)</code> 完成计算，再经 TLSU <code>TSTORE</code> 写回 GM；核内 <code>Shared Tile</code> 保持空闲。点击画布任意模块查看硬件契约。',
+  shared: '<strong>当前模式：4-PE Core4 Shared 发布与广播</strong> — 4 个 PE 并行将各自 Local 的 C32 条带（<code>C0/C4/C8/C12</code>）组装进核内共享 <code>Shared Tile</code>（单 Tile ≤ 256 KiB），写满触发 <code>PUBLISHED</code> 后，直接广播喂给 4 个 PE 各自的 <code>CUBE</code> 引擎并行算协作矩阵乘。',
   indexed: '<strong>当前模式：GM 稀疏索引访存（<code>MGATHER_ADD</code> 同址原子碰撞）</strong> — PE0（<code>+8B, +5</code>）与 PE1（<code>+8B, +3</code>）全部经由核内共享 <code>TLSU [INDEXED]</code> 访问 GM 同一地址 <code>0x+08B</code>（受闭区间 <code>[0x00, 0x20]</code> 保护），GM 串行原子累加 <code>10 → 15 → 18</code>，再经 TLSU 分别把旧值 <code>old=10</code> 与 <code>old=15</code> 返回各自 Local。'
 };
 
@@ -4266,7 +4460,7 @@ const archC = initCanvas('cArch', ARCH_W, ARCH_H, (ctx, t) => {
   // ================= 2B. CORE-SHARED TILE (256 KiB) =================
   rrect(ctx, 368, 58, 504, 98, 12, sharedPub ? th.amberFill : th.panel, sharedPub ? th.amber : th.panelBorder, sharedPub ? 2.2 : 1.5);
   drawSel('shared', 368, 58, 504, 98, 15);
-  txt(ctx, 'Shared Tile（核内 4-PE 共享 · ≤ 256 KiB · RowMajor）', 384, 80, sharedPub ? th.amberText : th.ink, 12, 'left', '700');
+  txt(ctx, 'Shared Tile（核内 4-PE 共享 · 单 Tile ≤ 256 KiB · RowMajor）', 384, 80, sharedPub ? th.amberText : th.ink, 11.8, 'left', '700');
   rrect(ctx, 780, 69, 76, 22, 11, sharedPub ? th.green : th.slotFill, sharedPub ? th.green : th.slotBorder, 1.1);
   txt(ctx, sharedPub ? 'PUBLISHED' : 'IDLE', 818, 80, sharedPub ? '#ffffff' : th.muted, 9.5, 'center', '700', true);
 
@@ -4280,7 +4474,7 @@ const archC = initCanvas('cArch', ARCH_W, ARCH_H, (ctx, t) => {
 
   // ================= 2C. 4× PE PRIVATE DOMAIN (LOCAL + CUBE + VEC PER PE) =================
   rrect(ctx, 368, 168, 504, 250, 12, th.panel, th.panelBorder, 1.4);
-  txt(ctx, '4× PE 私有算力域（每 PE 独享 Local ≤ 64 KiB + 独立 CUBE + 独立 VEC/TEPL/SFU）', 620, 186, th.ink, 11, 'center', '700');
+  txt(ctx, '4× PE 私有算力域（每 PE 池 256 KiB / 单 Tile ≤ 64 KiB + 独立 CUBE + 独立 VEC）', 620, 186, th.ink, 10.6, 'center', '700');
 
   ARCH_PE_CARDS.forEach((p, idx) => {
     const col = th.peColors[idx];
@@ -4308,10 +4502,10 @@ const archC = initCanvas('cArch', ARCH_W, ARCH_H, (ctx, t) => {
         : (archMode === 'shared' ? '协作发布 / 共享 B' : (idx < 2 ? 'MGATHER_ADD' : '空闲'));
     txt(ctx, badgeTxt, p.x + p.w - 10, p.y + 18, primaryActive ? th.ink2 : th.muted, 9.2, 'right', '600');
 
-    // Sub-box 1: Local Tile registers (≤ 64 KiB)
+    // Sub-box 1: Local Tile registers (single tile ≤ 64 KiB, per-PE pool 256 KiB)
     const lx = p.x + 10, ly = p.y + 34, lw = 72, lh = 54;
     rrect(ctx, lx, ly, lw, lh, 6, th.panel, primaryActive ? col : th.slotBorder, 1.2);
-    txt(ctx, 'Local ≤64K', lx + lw / 2, ly + 12, primaryActive ? th.ink : th.muted, 8.8, 'center', '700', true);
+    txt(ctx, 'Tile ≤64K', lx + lw / 2, ly + 12, primaryActive ? th.ink : th.muted, 8.8, 'center', '700', true);
     for (let r = 0; r < 2; r++) {
       for (let c = 0; c < 2; c++) {
         const k = r * 2 + c;
@@ -5755,9 +5949,11 @@ document.querySelectorAll('[data-copy-target]').forEach(btn => {
 
 // ================= GLOBAL COMMAND PALETTE (CMD+K / CTRL+K) =================
 const CHAPTER_ITEMS = [
-  { kind: 'sec', id: 'sec1', title: '01 · 硬件架构与动态数据流', sub: 'Core4 4-PE / TLSU / Shared 256KiB / Ascend 六维对比', tag: '章节' },
+  { kind: 'sec', id: 'sec1', title: '01 · 硬件架构与动态数据流', sub: 'Core4 4-PE / TLSU / 每 PE 池 256KiB / Ascend 六维对比', tag: '章节' },
+  { kind: 'sec', id: 'sec1-sync', title: '01 · 三层同步边界与 IR 路线说明', sub: 'Bundle 保序 / SYNC.CORE / PTO-RC 弱序 / pto.linx.* vs pto.*', tag: '专题' },
   { kind: 'sec', id: 'sec2', title: '02 · 编译管线、三层边界与模块架构', sub: 'L0-L5 校验门禁 / IR 往返 / CPU-SIM / gfrun / 六大能力分层', tag: '章节' },
-  { kind: 'sec', id: 'sec3', title: '03 · FP4/MXFP4 编码与类型体系', sub: 'f4E2M1x2 / f8E8M0 / 10 种 IR 类型契约', tag: '章节' },
+  { kind: 'sec', id: 'sec3', title: '03 · FP4/MXFP4 编码与类型体系', sub: 'f4E2M1x2 / f8E8M0 / 10 种 IR 类型 / 64 vs 256 KiB 口径', tag: '章节' },
+  { kind: 'sec', id: 'sec3-model', title: '03 · PTO-C 三轴控制、InternalAcc 与已退役 Op', sub: 'Element-if ExecutionMask / CCTRL InternalAcc / 33+4 已退役 Op 清单', tag: '专题' },
   { kind: 'sec', id: 'sec4', title: '04 · Reader/Writer 与 Core4 组装', sub: '128B CELL / writer_core4 / timg2col 双代 SSA', tag: '章节' },
   { kind: 'sec', id: 'sec5', title: '05 · 预取雷达、原子碰撞与尾字节', sub: 'TPREFETCH 2 的幂 / tstore.atomic / mgather / pad=null / TUNPACK', tag: '章节' },
   { kind: 'sec', id: 'sec6', title: '06 · 矩阵脉动、Fixp 与角色波纹', sub: 'TMATMUL / TGEMV / Fixp / 17 行尾块 / LinxTileRoleAnalysis', tag: '章节' },
